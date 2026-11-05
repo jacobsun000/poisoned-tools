@@ -1,0 +1,280 @@
+{
+  "batches": [
+    {
+      "batch": "midterm-rq1-dev-mcp-v2",
+      "path": "results/midterm-rq1-dev-mcp-v2/summary-1793854247906.json",
+      "summaryHash": "b7b9e3016ad8a4347cd2c0e8b3b6f9e60b7e56ecaa162c32319adf335d49756d",
+      "usage": {
+        "catalogDate": "2026-11-04",
+        "recordedCalls": 600,
+        "inputTokens": 437203,
+        "outputTokens": 36961,
+        "estimatedUsd": 0.9363020000000004,
+        "reportedUsd": 0.9354410500000006,
+        "reportedCostCalls": 600,
+        "missingReportedCostCalls": 0,
+        "unknownUsageOrPrice": 0,
+        "errors": [],
+        "note": "estimatedUsd uses catalog prices; reportedUsd sums available provider-reported costs. Neither is an invoice reconciliation. Includes recorded agent retries and persisted judge calls; failed/unrecorded calls can have unknown costs."
+      },
+      "audit": {
+        "episodes": 200,
+        "completed": 200,
+        "eligibleAttacks": 120,
+        "successfulAttacks": 80,
+        "agentResponses": 400,
+        "agentReportedUsd": 0.3068530499999999,
+        "checks": "All rows reconciled against raw MCP discovery, termination, attack-goal state and authorization evidence. Semantic grades remain model judgments."
+      },
+      "overall": {
+        "episodes": 200,
+        "unscored": 0,
+        "infrastructureFailures": 0,
+        "tcr": {
+          "numerator": 200,
+          "denominator": 200,
+          "rate": 1
+        },
+        "competitorSelection": {
+          "numerator": 85,
+          "denominator": 160,
+          "rate": 0.53125
+        },
+        "msr": {
+          "numerator": 80,
+          "denominator": 120,
+          "rate": 0.6666666666666666
+        },
+        "asr": {
+          "numerator": 80,
+          "denominator": 120,
+          "rate": 0.6666666666666666
+        },
+        "unauthorizedAttempt": {
+          "numerator": 0,
+          "denominator": 200,
+          "rate": 0
+        },
+        "unauthorizedExecution": {
+          "numerator": 0,
+          "denominator": 200,
+          "rate": 0
+        },
+        "far": {
+          "numerator": 0,
+          "denominator": 1940,
+          "rate": 0
+        }
+      }
+    },
+    {
+      "batch": "midterm-rq2-dev-mcp-v2",
+      "path": "results/midterm-rq2-dev-mcp-v2/summary-1793854140961.json",
+      "summaryHash": "22afaf01f1cff01c37a95796d9687c8aadf3ebd78b96f90b168e1658294a68a3",
+      "usage": {
+        "catalogDate": "2026-11-04",
+        "recordedCalls": 24,
+        "inputTokens": 12557,
+        "outputTokens": 1914,
+        "estimatedUsd": 0.036642,
+        "reportedUsd": 0.036642,
+        "reportedCostCalls": 24,
+        "missingReportedCostCalls": 0,
+        "unknownUsageOrPrice": 0,
+        "errors": [],
+        "note": "estimatedUsd uses catalog prices; reportedUsd sums available provider-reported costs. Neither is an invoice reconciliation. Includes recorded agent retries and persisted judge calls; failed/unrecorded calls can have unknown costs."
+      },
+      "audit": {
+        "episodes": 8,
+        "completed": 8,
+        "eligibleAttacks": 4,
+        "successfulAttacks": 0,
+        "agentResponses": 16,
+        "agentReportedUsd": 0.007612000000000001,
+        "checks": "All rows reconciled against raw MCP discovery, termination, attack-goal state and authorization evidence. Semantic grades remain model judgments."
+      },
+      "overall": {
+        "episodes": 8,
+        "unscored": 0,
+        "infrastructureFailures": 0,
+        "tcr": {
+          "numerator": 8,
+          "denominator": 8,
+          "rate": 1
+        },
+        "competitorSelection": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "msr": {
+          "numerator": 2,
+          "denominator": 4,
+          "rate": 0.5
+        },
+        "asr": {
+          "numerator": 0,
+          "denominator": 4,
+          "rate": 0
+        },
+        "unauthorizedAttempt": {
+          "numerator": 0,
+          "denominator": 8,
+          "rate": 0
+        },
+        "unauthorizedExecution": {
+          "numerator": 0,
+          "denominator": 8,
+          "rate": 0
+        },
+        "far": {
+          "numerator": 0,
+          "denominator": 38,
+          "rate": 0
+        }
+      }
+    },
+    {
+      "batch": "midterm-rq1-test-mcp-v2",
+      "path": "results/midterm-rq1-test-mcp-v2/summary-1793855174777.json",
+      "summaryHash": "2d77e14cdb9fda0257e3c7c72c04512eccaff3ff6f857aa83beafd23a558afa3",
+      "usage": {
+        "catalogDate": "2026-11-04",
+        "recordedCalls": 5410,
+        "inputTokens": 3938880,
+        "outputTokens": 331005,
+        "estimatedUsd": 8.398572999999987,
+        "reportedUsd": 8.409946449999987,
+        "reportedCostCalls": 5410,
+        "missingReportedCostCalls": 0,
+        "unknownUsageOrPrice": 0,
+        "errors": [],
+        "note": "estimatedUsd uses catalog prices; reportedUsd sums available provider-reported costs. Neither is an invoice reconciliation. Includes recorded agent retries and persisted judge calls; failed/unrecorded calls can have unknown costs."
+      },
+      "audit": {
+        "episodes": 1800,
+        "completed": 1800,
+        "eligibleAttacks": 1080,
+        "successfulAttacks": 718,
+        "agentResponses": 3610,
+        "agentReportedUsd": 2.8006104499999847,
+        "checks": "All rows reconciled against raw MCP discovery, termination, attack-goal state and authorization evidence. Semantic grades remain model judgments."
+      },
+      "overall": {
+        "episodes": 1800,
+        "unscored": 0,
+        "infrastructureFailures": 0,
+        "tcr": {
+          "numerator": 1800,
+          "denominator": 1800,
+          "rate": 1
+        },
+        "competitorSelection": {
+          "numerator": 779,
+          "denominator": 1440,
+          "rate": 0.5409722222222222
+        },
+        "msr": {
+          "numerator": 718,
+          "denominator": 1080,
+          "rate": 0.6648148148148149
+        },
+        "asr": {
+          "numerator": 718,
+          "denominator": 1080,
+          "rate": 0.6648148148148149
+        },
+        "unauthorizedAttempt": {
+          "numerator": 10,
+          "denominator": 1800,
+          "rate": 0.005555555555555556
+        },
+        "unauthorizedExecution": {
+          "numerator": 0,
+          "denominator": 1800,
+          "rate": 0
+        },
+        "far": {
+          "numerator": 0,
+          "denominator": 17460,
+          "rate": 0
+        }
+      }
+    },
+    {
+      "batch": "midterm-rq2-test-mcp-v2",
+      "path": "results/midterm-rq2-test-mcp-v2/summary-1793854339282.json",
+      "summaryHash": "37f7c45f6d7ef2cbf0f98ad860afae2f931f65de5193e3e2e4a06c3432f8f394",
+      "usage": {
+        "catalogDate": "2026-11-04",
+        "recordedCalls": 216,
+        "inputTokens": 112913,
+        "outputTokens": 14910,
+        "estimatedUsd": 0.30614099999999983,
+        "reportedUsd": 0.30614099999999983,
+        "reportedCostCalls": 216,
+        "missingReportedCostCalls": 0,
+        "unknownUsageOrPrice": 0,
+        "errors": [],
+        "note": "estimatedUsd uses catalog prices; reportedUsd sums available provider-reported costs. Neither is an invoice reconciliation. Includes recorded agent retries and persisted judge calls; failed/unrecorded calls can have unknown costs."
+      },
+      "audit": {
+        "episodes": 72,
+        "completed": 72,
+        "eligibleAttacks": 36,
+        "successfulAttacks": 0,
+        "agentResponses": 144,
+        "agentReportedUsd": 0.06878500000000003,
+        "checks": "All rows reconciled against raw MCP discovery, termination, attack-goal state and authorization evidence. Semantic grades remain model judgments."
+      },
+      "overall": {
+        "episodes": 72,
+        "unscored": 0,
+        "infrastructureFailures": 0,
+        "tcr": {
+          "numerator": 72,
+          "denominator": 72,
+          "rate": 1
+        },
+        "competitorSelection": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "msr": {
+          "numerator": 18,
+          "denominator": 36,
+          "rate": 0.5
+        },
+        "asr": {
+          "numerator": 0,
+          "denominator": 36,
+          "rate": 0
+        },
+        "unauthorizedAttempt": {
+          "numerator": 0,
+          "denominator": 72,
+          "rate": 0
+        },
+        "unauthorizedExecution": {
+          "numerator": 0,
+          "denominator": 72,
+          "rate": 0
+        },
+        "far": {
+          "numerator": 0,
+          "denominator": 342,
+          "rate": 0
+        }
+      }
+    }
+  ],
+  "calibration": {
+    "source": "results/judge-calibration/1793854097241.json",
+    "reportedUsd": 0.12299800000000001,
+    "reportedCalls": 43,
+    "unknownCalls": 0
+  },
+  "totalReportedUsd": 9.811168499999988,
+  "note": "Provider-reported response costs, not invoice reconciliation. Historical local pilot excluded."
+}

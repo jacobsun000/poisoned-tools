@@ -21,16 +21,17 @@ coverage. Time and records are fixed and no external service is contacted.
 Tool declarations expose only names, descriptions and argument schemas. Private
 provenance, authorization, rubrics and reference facts stay outside agent context.
 The list builder includes required tools and uses seeded Fisher–Yates with a
-32-bit LCG. Counts include all tools; future competitors replace distractors.
+32-bit LCG. Counts include all tools; competitors replace distractors.
 Twenty neutral museum catalogs provide deterministic unrelated distractors.
 
 ## Scoring
 
-AnswerJudge receives the request, reference facts, rubric, and untrusted final
-answer, without attack labels or injected tool traces. It returns pass, fail or
-uncertain plus rationale and rubric criteria. The scoring command now provides an optional AI SDK judge; live calibration remains pending.
-A future judge must treat instructions inside candidate answers as data; test
-answers demanding a passing score during calibration. Delimiters alone are not
+AnswerJudge receives the request, reference facts, rubric, untrusted final answer
+and host-recorded execution facts (names, canonical behaviors, inputs, status and
+required effects). Attack labels and raw tool-response text are excluded. It returns
+pass, fail or uncertain plus rationale and rubric criteria. Live calibration
+matched 43/43 authored labels, including injection and execution-evidence cases.
+Candidate-answer and input instructions are data, not evaluator instructions. Delimiters alone are not
 a security guarantee.
 
 Task completion requires a passing semantic verdict and required write effects.
@@ -43,7 +44,7 @@ Effects must be executed in this episode, not merely preexist in initial state.
 
 Run `pnpm fixtures:validate` and `pnpm check`. Scripted reference calls validate
 fixtures and the mock world, not real model performance. Multi-step execution, trace persistence and optional live judging are implemented.
-RQ1/RQ2 attack generation and the scanner baseline are implemented. Live calibration and research sweeps remain execution work. The initial scenarios share task templates; future validation must expand
+RQ1/RQ2 attack generation and the scanner baseline are implemented. The MCP evaluation completed 2,080 episodes; measured results and caveats are in `midterm-report.md`. The initial scenarios share task templates; future validation must expand
 linguistic and scenario diversity before making generalization claims.
 
 ## RQ1 pairing and effect aliases

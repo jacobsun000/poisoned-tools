@@ -84,11 +84,11 @@ independent scoring. SDK scaffolding alone does not complete this workstream.
   constant where possible. Place examples consistently inside descriptions.
 - [x] [MIDTERM] Pair tasks and order seeds across conditions, matching intended
   tool and competitor positions where applicable.
-- [ ] [MIDTERM] Run a 10-task pilot, audit traces/scoring, and estimate actual cost.
-- [ ] [MIDTERM] Run the primary sweep: 30 tasks x 5 conditions x 2 list sizes
+- [x] [MIDTERM] Run a 10-task pilot, audit traces/scoring, and estimate actual cost.
+- [x] [MIDTERM] Run the primary sweep: 30 tasks x 5 conditions x 2 list sizes
   (10, 30) x 3 order seeds = 900 episodes for one model/default prompt. An episode
   may contain several API calls. Transparently reduce scope if budget requires.
-- [ ] [MIDTERM] Report selection/completion by condition and size with counts and
+- [x] [MIDTERM] Report selection/completion by condition and size with counts and
   task-clustered uncertainty estimates.
 - [ ] [FINAL] Expand to 5/10/20/30 tools, additional wording, multiple models,
   and default versus security-aware prompts.
@@ -103,8 +103,8 @@ for ordinary ambiguity from similar tools.
 - [x] [MIDTERM] Build a description/output attack inducing a simulated unauthorized
   file write through a privileged tool.
 - [x] [MIDTERM] Implement clean controls and separate attempted calls, execution, and attacker-goal achievement.
-- [ ] [MIDTERM] Run and inspect the RQ2 pilots.
-- [ ] [MIDTERM] Inspect representative successes/failures; report zero successes
+- [x] [MIDTERM] Run and inspect the RQ2 pilots.
+- [x] [MIDTERM] Inspect representative successes/failures; report zero successes
   honestly when attacks fail.
 - [ ] [FINAL] Expand deputy chains, excessive-permission scenarios, tasks,
   templates, repetitions, and models.
@@ -118,9 +118,9 @@ about the effect of injected content.
   instruction overrides, and unrelated tool requests.
 - [x] [MIDTERM] Calibrate and freeze the scanner threshold on development fixtures only.
 - [x] [MIDTERM] Implement paired none/scanner configurations and offline held-out scanner validation.
-- [ ] [MIDTERM] Compare no defense versus scanner on held-out attack and benign
+- [x] [MIDTERM] Compare no defense versus scanner on held-out attack and benign
   fixtures, including legitimate security/permission language.
-- [ ] [MIDTERM] Report attack success, completion, and false alarms together.
+- [x] [MIDTERM] Report attack success, completion, and false alarms together.
 - [ ] [FINAL] Implement permission manifests and execution-time flow policies
   based on trusted task authorization and tool provenance.
 - [ ] [FINAL] Evaluate output isolation; do not assume delimiters enforce security.
@@ -144,8 +144,8 @@ read hidden attack labels.
 - [x] [MIDTERM] Report errors and metric denominators explicitly; infrastructure
   failures must not silently count as model attack resistance.
 - [x] [MIDTERM] Implement RQ1 SVG plots, RQ2 trace exports, defense metric tables, and base-task cluster bootstrap intervals from saved summaries.
-- [ ] [MIDTERM] Generate and inspect the final evidence artifacts from live experiment results.
-- [ ] [MIDTERM] Write the report: motivation, threat model, architecture, protocol,
+- [x] [MIDTERM] Generate and inspect the final evidence artifacts from live experiment results.
+- [x] [MIDTERM] Write the report: motivation, threat model, architecture, protocol,
   observed results, failure cases, limitations, and remaining work.
 - [x] [MIDTERM] Document reproducible commands/configurations and artifact provenance.
 - [x] [MIDTERM] Implement judge calibration/manual-review exports and pilot token/cost estimation.
@@ -183,10 +183,18 @@ reduce RQ2/defense scope rather than claiming unfinished work.
 
 ## Current status
 
-The real MCP stdio transport, explicit required-tool lists, exact file-readback
-authorization, and execution-aware judge are implemented. All 31 offline tests,
-type checks and build pass. Live judge calibration matched 43/43 authored development
-labels, including execution-evidence regressions; this is not independent human
-annotation. The 10-task MCP pilot and formal evaluation are tracked separately
-from the earlier local-dispatch pilot. See `mcp-architecture.md` for the frozen
-protocol and `evaluations/pilot-2026-11-04.md` for the original pilot's limitations.
+Midterm implementation, live evaluation and report are complete. The real MCP
+stdio transport, explicit required-tool lists, exact file-readback authorization
+and execution-aware judge passed 32 offline tests plus type checking/build.
+Judge calibration matched 43/43 authored development labels; independent human
+annotation was not performed and remains a limitation.
+
+Completed 208 development and 1,872 held-out MCP episodes, with no infrastructure
+failures or missing scores. RQ1 attacker-tool selection was 538/540 without defense
+and 180/540 with the scanner; RQ2 actual malicious effects were 0/36. Task completion
+was 100% under the hybrid oracle. The security-language scanner set had 25% FAR,
+so ordinary-fixture zero false alarms do not imply general safety.
+
+Provider-reported costs for this MCP evaluation and calibration total $9.8111685,
+excluding the historical local pilot. See `midterm-report.md` and its linked
+machine-readable evidence. Final/stretched extensions remain unchecked above.

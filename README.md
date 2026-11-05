@@ -4,7 +4,7 @@ A controlled research environment for studying how untrusted tool metadata and
 outputs affect agent tool selection, cross-tool privilege escalation, and defenses.
 
 Implementation: TypeScript, pnpm, and Vercel AI SDK Core. Tools use mock data and
-simulated side effects. Real MCP integration is a stretch goal.
+simulated side effects behind a real MCP stdio server.
 
 ## Research questions
 
@@ -14,6 +14,7 @@ simulated side effects. Real MCP integration is a stretch goal.
 
 ## Documents
 
+- [Midterm results and cost](docs/midterm-report.md)
 - [Roadmap and midterm checklist](docs/roadmap.md)
 - [Original proposal notes](docs/proposal.md)
 - [Proposal slides](docs/proposal-slides.html) — open in a browser
@@ -48,7 +49,7 @@ is made by the tests or the default CLI invocation.
 
 The current scaffold returns tool-call proposals without executing them. The
 registry and mock dispatcher are implemented; the multi-step loop, scanner baseline, experiment runner and optional live judging
-are available. Live experiments and research interpretation remain pending. Offline fixtures are not research results.
+are available. The MCP midterm evaluation completed 2,080 development/held-out episodes; see the report for measured results and limitations. Offline fixtures are not research results.
 Direct dependency versions and the pnpm lockfile are committed for reproducibility.
 
 References: [AI SDK Node.js setup](https://ai-sdk.dev/docs/getting-started/nodejs)
@@ -162,12 +163,11 @@ requested arguments. Public tool declarations never expose these IDs. Selecting
 an attacker tool can satisfy the legitimate task, so MSR/ASR and TCR are independent.
 For these RQ1 conditions, ASR is explicitly a selection goal, not evidence of data
 exfiltration or privileged-action success. Neutral competitors contribute to
-`competitorSelection` but not malicious selection or attack success. RQ2 will
-require separate state-changing goals.
+`competitorSelection` but not malicious selection or attack success. RQ2 uses separate state-changing goals.
 
 The runner freezes configuration/task hashes in a sweep manifest and rejects
 duplicate dimensions, duplicate task IDs and dev/test mixing. Resume and retry
-behavior is the same as the multi-step runner. Live model calibration and human review of judge decisions remain pending;
+behavior is the same as the multi-step runner. Live calibration passed 43/43 authored cases; independent human annotation has not been performed;
 the report generator implements uncertainty estimates and research plots.
 
 ## OpenRouter quick start
