@@ -24,7 +24,9 @@
     "judge:calibrate": "node --import tsx --env-file-if-exists=.env src/calibrate-judge.ts",
     "usage": "node --import tsx src/usage.ts",
     "scanner:evaluate": "node --import tsx src/evaluate-scanner.ts",
-    "report": "node --import tsx src/build-report.ts"
+    "report": "node --import tsx src/build-report.ts",
+    "report:midterm": "node --import tsx src/export-midterm.ts",
+    "score:watch": "node --import tsx --env-file-if-exists=.env src/watch-scores.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

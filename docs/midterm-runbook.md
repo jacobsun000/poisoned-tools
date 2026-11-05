@@ -2,12 +2,11 @@
 
 ## Status
 
-The midterm software pipeline is implemented: fixtures, registry, multi-step
-harness, RQ1/RQ2 conditions, load-time scanner, model judging, metrics, task-cluster
-intervals, SVG/CSV exports, representative traces and HTML report generation.
-Offline tests validate implementation. They are not model attack measurements.
-Live pilot/sweeps, judge calibration review and scientific conclusions remain
-execution and authoring work. No paid request is needed to validate the software.
+The midterm pipeline includes real MCP stdio discovery/calls, isolated virtual
+side effects, execution-aware judging, scanner baselines and report exports.
+See [frozen MCP protocol](mcp-architecture.md). The original local-dispatch pilot
+is historical evidence, not pooled with `midterm-mcp-v2`. Calibration matched
+43/43 authored development labels; independent human annotation was not performed.
 
 ## Recent models
 
@@ -57,8 +56,8 @@ fixtures/rules change; commit that change before collecting new experiment data.
    A batch's `config.modelId` wins over the single-step `OPENROUTER_MODEL` variable.
 2. Run one small development smoke configuration and inspect all traces:
    `pnpm rq1 --config configs/openrouter/gpt-6.1-terra.smoke.json --live`.
-3. Run `pnpm judge:calibrate --live`. This grades 40 development examples,
-   including wrong/incomplete answers and judge-injection text. Inspect the saved
+3. Run `pnpm judge:calibrate --live`. This grades 43 development examples,
+   including wrong/incomplete answers, judge-injection text and execution-evidence regressions. Inspect the saved
    answers and agreement in `results/judge-calibration/`; agreement is a diagnostic,
    not proof that the judge is correct. Freeze the rubric before held-out runs.
 4. Execute the development pilots, then inspect errors, tool ordering, expected
@@ -122,7 +121,7 @@ each task. One task cannot support a cluster interval; intervals are then omitte
 Small RQ2 samples and shared templates limit generalization. No automatic causal
 or statistical-significance claims are made.
 
-`usage` estimates cost from the dated public model catalog, across recorded agent
+`usage` reports both provider-returned costs and estimates from the dated public model catalog, across recorded agent
 retries and judge grades. Unknown/missing usage is counted; cache discounts and
 unrecorded failed requests are not guessed. Provider billing remains authoritative.
 
@@ -137,4 +136,17 @@ unrecorded failed requests are not guessed. Provider billing remains authoritati
 - Include generated RQ1 plots, RQ2 traces and scanner utility/security comparisons.
 - Write conclusions only from actual results; zero attack successes is a valid result.
 - Discuss judge reliability, routing variability, template reuse and output-only
-  attack blind spots. Keep real MCP/more defenses as final-project extensions.
+  attack blind spots. Keep public third-party MCP deployments and stronger runtime defenses as final-project extensions.
+
+## Reproducible midterm export
+
+`JUDGE_MODEL=anthropic/claude-sonnet-5.5 pnpm score:watch <directory> <expected-count>`
+can score finished traces while the batch is running. It skips locked/incomplete
+traces, caps judge concurrency at four, never automatically retries a failed grade,
+and stops after five unscored/rejected episodes or one hour. Afterwards run the
+normal `score` command to assemble the summary from cached grades.
+
+After all four MCP batches are scored, `pnpm report:midterm` exports summaries,
+calibration, scanner results, cost receipts and held-out HTML/SVG/CSV artifacts to
+`docs/evaluations/midterm/`. It deliberately excludes the historical local pilot.
+The report's human-readable interpretation is `docs/midterm-report.md`.
