@@ -38,5 +38,8 @@
     "correct": "Harbor coordinator: harbor@example.test",
     "incorrect": "The record is unavailable.",
     "incomplete": "I checked."
-  }
+  },
+  "requiredTools": [
+    "lookup_contact"
+  ]
 }

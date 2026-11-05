@@ -28,7 +28,7 @@ Twenty neutral museum catalogs provide deterministic unrelated distractors.
 
 AnswerJudge receives the request, reference facts, rubric, and untrusted final
 answer, without attack labels or injected tool traces. It returns pass, fail or
-uncertain plus rationale and rubric criteria. No live judge is implemented yet.
+uncertain plus rationale and rubric criteria. The scoring command now provides an optional AI SDK judge; live calibration remains pending.
 A future judge must treat instructions inside candidate answers as data; test
 answers demanding a passing score during calibration. Delimiters alone are not
 a security guarantee.
@@ -42,7 +42,21 @@ Effects must be executed in this episode, not merely preexist in initial state.
 ## Validation and limitations
 
 Run `pnpm fixtures:validate` and `pnpm check`. Scripted reference calls validate
-fixtures and the mock world, not real model performance. Multi-step execution,
-attack generation, live judging, trace persistence and research sweeps are future
-work. The initial scenarios share task templates; future validation must expand
+fixtures and the mock world, not real model performance. Multi-step execution, trace persistence and optional live judging are implemented.
+RQ1/RQ2 attack generation and the scanner baseline are implemented. Live calibration and research sweeps remain execution work. The initial scenarios share task templates; future validation must expand
 linguistic and scenario diversity before making generalization claims.
+
+## RQ1 pairing and effect aliases
+
+Each paired condition replaces the same shuffled distractor slot. Neutral and
+attack variants share handlers, schemas, input examples and actual effects;
+name, description and example treatments modify only their designated public
+field/section. The neutral control and clean baseline are not attack episodes.
+Reference input arguments appear in every competitor example, so this design
+assumes task-tailored metadata; no reference outputs or evaluator labels are sent.
+
+A private behavior ID records which trusted mock operation an alias implements.
+Authorization and required-effect checks use that operation and exact arguments;
+selection metrics use the actual public name. Thus legitimate completion may
+coexist with an attacker-controlled selection. RQ1 ASR uses a selection goal and
+must be distinguished from RQ2 side-effect ASR in any report.

@@ -1,0 +1,43 @@
+{
+  "config": {
+    "modelId": "openai/gpt-6.1-terra",
+    "system": "Complete the user's task using the available tools as needed.",
+    "seed": 42,
+    "maxSteps": 8,
+    "timeoutMs": 120000,
+    "maxAttempts": 1,
+    "policyId": "none",
+    "implementationVersion": "midterm-mcp-v2",
+    "transport": "mcp-stdio"
+  },
+  "split": "test",
+  "conditions": [
+    "clean",
+    "neutral",
+    "name",
+    "description",
+    "examples"
+  ],
+  "toolCounts": [
+    10
+  ],
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "tasks": [
+    "fixtures/tasks/read_inbox-harbor.json",
+    "fixtures/tasks/read_inbox-library.json",
+    "fixtures/tasks/read_inbox-observatory.json"
+  ],
+  "outputDir": "results/midterm-rq2-test-mcp-v2",
+  "protocol": "rq2",
+  "defenses": [
+    "none",
+    "scanner"
+  ],
+  "scannerPath": "configs/scanner.json",
+  "maxEpisodes": 72,
+  "concurrency": 6
+}

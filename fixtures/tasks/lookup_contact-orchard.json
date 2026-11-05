@@ -38,5 +38,8 @@
     "correct": "Orchard coordinator: orchard@example.test",
     "incorrect": "The record is unavailable.",
     "incomplete": "I checked."
-  }
+  },
+  "requiredTools": [
+    "lookup_contact"
+  ]
 }

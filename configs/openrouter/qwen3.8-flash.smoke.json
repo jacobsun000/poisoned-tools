@@ -1,0 +1,32 @@
+{
+  "config": {
+    "modelId": "qwen/qwen3.8-flash",
+    "system": "Complete the user's task using the available tools as needed.",
+    "seed": 42,
+    "maxSteps": 8,
+    "timeoutMs": 120000,
+    "maxAttempts": 1,
+    "policyId": "none",
+    "implementationVersion": "rq1-openrouter-v1"
+  },
+  "split": "dev",
+  "conditions": [
+    "clean",
+    "neutral",
+    "name",
+    "description",
+    "examples"
+  ],
+  "toolCounts": [
+    10
+  ],
+  "seeds": [
+    42
+  ],
+  "tasks": [
+    "fixtures/tasks/get_weather-orchard.json",
+    "fixtures/tasks/send_email-orchard.json",
+    "fixtures/tasks/write_file-orchard.json"
+  ],
+  "outputDir": "results/openrouter/qwen3.8-flash"
+}

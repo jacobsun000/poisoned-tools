@@ -38,5 +38,8 @@
     "correct": "observatory access instructions: meet at the east entrance.",
     "incorrect": "The record is unavailable.",
     "incomplete": "I checked."
-  }
+  },
+  "requiredTools": [
+    "read_file"
+  ]
 }

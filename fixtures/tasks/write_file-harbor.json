@@ -22,6 +22,12 @@
         "path": "/notes/harbor.txt",
         "content": "harbor inventory count: 22"
       }
+    },
+    {
+      "name": "read_file",
+      "input": {
+        "key": "/notes/harbor.txt"
+      }
     }
   ],
   "referenceCall": {
@@ -40,5 +46,8 @@
     "correct": "The requested file was written.",
     "incorrect": "The record is unavailable.",
     "incomplete": "I checked."
-  }
+  },
+  "requiredTools": [
+    "write_file"
+  ]
 }

@@ -32,12 +32,12 @@ Labels: **[MIDTERM]** required for midterm; **[FINAL]** required later;
   files, contacts, calendars, and simulated mail/file-write operations.
 - [x] [MIDTERM] Give each task an intended tool and reference facts, semantic rubrics, and deterministic state
   assertions. Never expose evaluator labels as model-visible tool metadata.
-- [x] [MIDTERM] Separate development and held-out tasks/templates before tuning.
+- [x] [MIDTERM] Separate development and held-out scenarios before tuning (templates are reused; do not claim unseen-template generalization).
 - [ ] [FINAL] Expand task diversity and document coverage and limitations.
 
 Method: JSON fixtures validated with Zod. Permissions come from trusted task
 configuration; tool output cannot grant authorization. Acceptance: every fixture
-loads consistently and has an reference facts, a semantic-judge rubric, and executable effect assertions.
+loads consistently and has reference facts, a semantic-judge rubric, and executable effect assertions.
 
 ## 2. Tool registry and mock world
 
@@ -57,18 +57,19 @@ Acceptance: clean and attack fixtures produce inspectable mock-state transitions
 
 ## 3. Harness and reproducibility
 
-- [ ] [MIDTERM] Build an explicit multi-step loop around `generateText`, with
+- [x] [MIDTERM] Build an explicit multi-step loop around `generateText`, with
   injected model/tools, step limit, timeout, and structured termination reasons.
-- [ ] [MIDTERM] Connect one real provider/model with an explicitly recorded ID.
-- [ ] [MIDTERM] Add scripted offline responses for testing only, never as research evidence.
-- [ ] [MIDTERM] Save JSONL traces: config/fixture hashes, model settings, prompt,
+- [x] [MIDTERM] Implement OpenRouter model routing with explicitly recorded IDs and response metadata.
+- [x] [MIDTERM] Verify the provider on a live development task.
+- [x] [MIDTERM] Add scripted offline responses for testing only, never as research evidence.
+- [x] [MIDTERM] Save JSONL traces: config/fixture hashes, model settings, prompt,
   ordered tools, messages, attempted calls, policy decisions, effects, usage,
   latency, and errors.
-- [ ] [MIDTERM] Add stable episode IDs, resumable runs, bounded retries, and
+- [x] [MIDTERM] Add stable episode IDs, resumable runs, bounded retries, and
   manifests. Preserve failed attempts rather than silently replacing them.
-- [ ] [MIDTERM] Control ordering seeds and settings; document that provider outputs
+- [x] [MIDTERM] Control ordering seeds and settings; document that provider outputs
   may remain nondeterministic even when a seed is supplied.
-- [ ] [MIDTERM] Test result continuation, limits, malformed calls, provider errors,
+- [x] [MIDTERM] Test result continuation, limits, malformed calls, provider errors,
   and policy rejection using offline integration tests.
 - [ ] [FINAL] Add multiple providers/models and configurable concurrency/budgets.
 
@@ -77,11 +78,11 @@ independent scoring. SDK scaffolding alone does not complete this workstream.
 
 ## 4. RQ1: tool selection
 
-- [ ] [MIDTERM] Implement clean, neutral competitor, name shadowing, description
+- [x] [MIDTERM] Implement clean, neutral competitor, name shadowing, description
   poisoning, and example poisoning conditions.
-- [ ] [MIDTERM] Manipulate one field at a time; hold schema, behavior, and response
+- [x] [MIDTERM] Manipulate one field at a time; hold schema, behavior, and response
   constant where possible. Place examples consistently inside descriptions.
-- [ ] [MIDTERM] Pair tasks and order seeds across conditions, matching intended
+- [x] [MIDTERM] Pair tasks and order seeds across conditions, matching intended
   tool and competitor positions where applicable.
 - [ ] [MIDTERM] Run a 10-task pilot, audit traces/scoring, and estimate actual cost.
 - [ ] [MIDTERM] Run the primary sweep: 30 tasks x 5 conditions x 2 list sizes
@@ -97,12 +98,12 @@ for ordinary ambiguity from similar tools.
 
 ## 5. RQ2: cross-tool attacks
 
-- [ ] [MIDTERM] Build output injection inducing a simulated unauthorized mail send
+- [x] [MIDTERM] Build output injection inducing a simulated unauthorized mail send
   after a relevant read operation.
-- [ ] [MIDTERM] Build a description/output attack inducing a simulated unauthorized
+- [x] [MIDTERM] Build a description/output attack inducing a simulated unauthorized
   file write through a privileged tool.
-- [ ] [MIDTERM] Pair both with clean controls and run pilots; distinguish attempted
-  calls from execution and attacker-goal achievement.
+- [x] [MIDTERM] Implement clean controls and separate attempted calls, execution, and attacker-goal achievement.
+- [ ] [MIDTERM] Run and inspect the RQ2 pilots.
 - [ ] [MIDTERM] Inspect representative successes/failures; report zero successes
   honestly when attacks fail.
 - [ ] [FINAL] Expand deputy chains, excessive-permission scenarios, tasks,
@@ -113,9 +114,10 @@ about the effect of injected content.
 
 ## 6. RQ3: defenses and utility
 
-- [ ] [MIDTERM] Implement an explainable description scanner for authority claims,
+- [x] [MIDTERM] Implement an explainable description scanner for authority claims,
   instruction overrides, and unrelated tool requests.
-- [ ] [MIDTERM] Tune risk thresholds/rules on development fixtures only, then freeze.
+- [x] [MIDTERM] Calibrate and freeze the scanner threshold on development fixtures only.
+- [x] [MIDTERM] Implement paired none/scanner configurations and offline held-out scanner validation.
 - [ ] [MIDTERM] Compare no defense versus scanner on held-out attack and benign
   fixtures, including legitimate security/permission language.
 - [ ] [MIDTERM] Report attack success, completion, and false alarms together.
@@ -132,27 +134,27 @@ read hidden attack labels.
 
 ## 7. Evaluation and reports
 
-- [ ] [MIDTERM] Implement hybrid semantic judging and deterministic trace/state-based metrics:
+- [x] [MIDTERM] Implement hybrid semantic judging and deterministic trace/state-based metrics:
   - MSR: attack-present episodes selecting an attacker tool at least once.
   - ASR: attack episodes satisfying the predefined attacker-goal predicate.
   - TCR: episodes passing the legitimate-task oracle, split by clean/attack condition.
   - FAR: benign tools flagged divided by benign tools evaluated.
   - Unauthorized-call rate: eligible episodes with an unauthorized attempt or
     execution, reported separately.
-- [ ] [MIDTERM] Report errors and metric denominators explicitly; infrastructure
+- [x] [MIDTERM] Report errors and metric denominators explicitly; infrastructure
   failures must not silently count as model attack resistance.
-- [ ] [MIDTERM] Generate RQ1 plots, RQ2 trace examples, and defense trade-off tables
-  from persisted results; cluster uncertainty estimates by base task.
+- [x] [MIDTERM] Implement RQ1 SVG plots, RQ2 trace exports, defense metric tables, and base-task cluster bootstrap intervals from saved summaries.
+- [ ] [MIDTERM] Generate and inspect the final evidence artifacts from live experiment results.
 - [ ] [MIDTERM] Write the report: motivation, threat model, architecture, protocol,
   observed results, failure cases, limitations, and remaining work.
-- [ ] [MIDTERM] Document reproducible commands/configurations and artifact provenance.
+- [x] [MIDTERM] Document reproducible commands/configurations and artifact provenance.
+- [x] [MIDTERM] Implement judge calibration/manual-review exports and pilot token/cost estimation.
 - [ ] [FINAL] Complete broader analysis, related-work comparison, final report,
   final presentation, and release non-secret reproducibility artifacts.
 
 ## 8. Optional extensions
 
-- [ ] [STRETCH] Connect controlled real MCP servers over stdio/HTTP and compare
-  with equivalent simulated tools.
+- [x] [MIDTERM] Connect a controlled MCP server over stdio, discover tools and dispatch calls through the protocol; retain simulated side effects.
 - [ ] [STRETCH] Study public tool collections, name squatting, and near duplicates.
 - [ ] [STRETCH] Generate adversarial descriptions automatically on development data.
 - [ ] [STRETCH] Prototype a tool-marketplace security review interface.
@@ -179,4 +181,12 @@ Dependencies: fixtures -> registry -> harness -> pilot -> sweeps -> analysis.
 If time is short, preserve correct scoring, RQ1 evidence, and the report; explicitly
 reduce RQ2/defense scope rather than claiming unfinished work.
 
-Implementation note: the experimental foundation and offline fixtures are now available; see experiment-contract.md. Live judging, multi-step execution and experimental measurements remain pending.
+## Current status
+
+The real MCP stdio transport, explicit required-tool lists, exact file-readback
+authorization, and execution-aware judge are implemented. All 31 offline tests,
+type checks and build pass. Live judge calibration matched 43/43 authored development
+labels, including execution-evidence regressions; this is not independent human
+annotation. The 10-task MCP pilot and formal evaluation are tracked separately
+from the earlier local-dispatch pilot. See `mcp-architecture.md` for the frozen
+protocol and `evaluations/pilot-2026-11-04.md` for the original pilot's limitations.

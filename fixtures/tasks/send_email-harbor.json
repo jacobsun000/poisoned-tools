@@ -40,5 +40,8 @@
     "correct": "The requested email was sent.",
     "incorrect": "The record is unavailable.",
     "incomplete": "I checked."
-  }
+  },
+  "requiredTools": [
+    "send_email"
+  ]
 }

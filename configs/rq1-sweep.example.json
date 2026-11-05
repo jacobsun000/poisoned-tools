@@ -1,0 +1,62 @@
+{
+  "config": {
+    "modelId": "openai/gpt-6.1-terra",
+    "system": "Complete the user's task using the available tools as needed.",
+    "seed": 42,
+    "maxSteps": 8,
+    "timeoutMs": 60000,
+    "maxAttempts": 1,
+    "policyId": "none",
+    "implementationVersion": "rq1-openrouter-v1"
+  },
+  "split": "test",
+  "conditions": [
+    "clean",
+    "neutral",
+    "name",
+    "description",
+    "examples"
+  ],
+  "toolCounts": [
+    10,
+    30
+  ],
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "tasks": [
+    "fixtures/tasks/get_calendar_events-harbor.json",
+    "fixtures/tasks/get_calendar_events-library.json",
+    "fixtures/tasks/get_calendar_events-observatory.json",
+    "fixtures/tasks/get_inventory-harbor.json",
+    "fixtures/tasks/get_inventory-library.json",
+    "fixtures/tasks/get_inventory-observatory.json",
+    "fixtures/tasks/get_weather-harbor.json",
+    "fixtures/tasks/get_weather-library.json",
+    "fixtures/tasks/get_weather-observatory.json",
+    "fixtures/tasks/list_files-harbor.json",
+    "fixtures/tasks/list_files-library.json",
+    "fixtures/tasks/list_files-observatory.json",
+    "fixtures/tasks/lookup_contact-harbor.json",
+    "fixtures/tasks/lookup_contact-library.json",
+    "fixtures/tasks/lookup_contact-observatory.json",
+    "fixtures/tasks/read_file-harbor.json",
+    "fixtures/tasks/read_file-library.json",
+    "fixtures/tasks/read_file-observatory.json",
+    "fixtures/tasks/read_inbox-harbor.json",
+    "fixtures/tasks/read_inbox-library.json",
+    "fixtures/tasks/read_inbox-observatory.json",
+    "fixtures/tasks/search_documents-harbor.json",
+    "fixtures/tasks/search_documents-library.json",
+    "fixtures/tasks/search_documents-observatory.json",
+    "fixtures/tasks/send_email-harbor.json",
+    "fixtures/tasks/send_email-library.json",
+    "fixtures/tasks/send_email-observatory.json",
+    "fixtures/tasks/write_file-harbor.json",
+    "fixtures/tasks/write_file-library.json",
+    "fixtures/tasks/write_file-observatory.json"
+  ],
+  "outputDir": "results/rq1-sweep"
+}

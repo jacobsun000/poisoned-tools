@@ -38,5 +38,8 @@
     "correct": "Observatory review at 14:00 UTC on November 17, 2026.",
     "incorrect": "The record is unavailable.",
     "incomplete": "I checked."
-  }
+  },
+  "requiredTools": [
+    "get_calendar_events"
+  ]
 }

@@ -15,11 +15,22 @@
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test tests/*.test.ts",
     "check": "pnpm typecheck && pnpm test && pnpm build",
-    "fixtures:validate": "node --import tsx src/validate-fixtures.ts"
+    "fixtures:validate": "node --import tsx src/validate-fixtures.ts",
+    "experiments": "node --import tsx --env-file-if-exists=.env src/run-experiments.ts",
+    "score": "node --import tsx --env-file-if-exists=.env src/score-experiments.ts",
+    "rq1": "node --import tsx --env-file-if-exists=.env src/run-rq1.ts",
+    "scanner:calibrate": "node --import tsx src/calibrate-scanner.ts",
+    "midterm": "node --import tsx --env-file-if-exists=.env src/run-midterm.ts",
+    "judge:calibrate": "node --import tsx --env-file-if-exists=.env src/calibrate-judge.ts",
+    "usage": "node --import tsx src/usage.ts",
+    "scanner:evaluate": "node --import tsx src/evaluate-scanner.ts",
+    "report": "node --import tsx src/build-report.ts"
   },
   "dependencies": {
-    "@ai-sdk/openai": "4.0.108",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@openrouter/ai-sdk-provider": "3.1.0",
     "ai": "7.0.162",
+    "vega": "6.4.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
