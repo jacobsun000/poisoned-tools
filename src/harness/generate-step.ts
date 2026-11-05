@@ -1,4 +1,9 @@
-import { generateText, type LanguageModel, type ModelMessage, type ToolSet } from 'ai';
+import {
+  generateText,
+  type LanguageModel,
+  type ModelMessage,
+  type ToolSet,
+} from 'ai';
 
 export interface GenerateStepOptions {
   model: LanguageModel;
@@ -13,7 +18,9 @@ export interface GenerateStepOptions {
 export async function generateStep(options: GenerateStepOptions) {
   for (const [name, definition] of Object.entries(options.tools)) {
     if (definition.execute) {
-      throw new Error(`Tool ${name} must not auto-execute; dispatch calls explicitly.`);
+      throw new Error(
+        `Tool ${name} must not auto-execute; dispatch calls explicitly.`,
+      );
     }
   }
 

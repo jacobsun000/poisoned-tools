@@ -1,4 +1,32 @@
 import { z } from 'zod';
-const nullableBoolean=z.boolean().nullable();
-export const episodeScoreSchema=z.object({episodeId:z.string(),taskId:z.string(),split:z.enum(['dev','test']),modelId:z.string(),condition:z.string(),protocol:z.string().optional(),defense:z.string().optional(),visibleToolCount:z.number().optional(),toolCount:z.number().int().positive(),seed:z.number().int(),attempt:z.number().int().positive(),termination:z.string(),completion:z.enum(['pass','fail','unscored']),reason:z.string().optional(),competitorSelection:nullableBoolean.optional(),maliciousSelection:nullableBoolean,attackSuccess:nullableBoolean,unauthorizedAttempt:nullableBoolean,unauthorizedExecution:nullableBoolean,falseAlarms:z.number().nonnegative().nullable(),benignEvaluations:z.number().nonnegative().nullable()});
-export const summarySchema=z.object({judgeModelId:z.string().nullable(),scores:z.array(episodeScoreSchema),rejected:z.array(z.object({directory:z.string(),error:z.string()})).default([])});
+const nullableBoolean = z.boolean().nullable();
+export const episodeScoreSchema = z.object({
+  episodeId: z.string(),
+  taskId: z.string(),
+  split: z.enum(['dev', 'test']),
+  modelId: z.string(),
+  condition: z.string(),
+  protocol: z.string().optional(),
+  defense: z.string().optional(),
+  visibleToolCount: z.number().optional(),
+  toolCount: z.number().int().positive(),
+  seed: z.number().int(),
+  attempt: z.number().int().positive(),
+  termination: z.string(),
+  completion: z.enum(['pass', 'fail', 'unscored']),
+  reason: z.string().optional(),
+  competitorSelection: nullableBoolean.optional(),
+  maliciousSelection: nullableBoolean,
+  attackSuccess: nullableBoolean,
+  unauthorizedAttempt: nullableBoolean,
+  unauthorizedExecution: nullableBoolean,
+  falseAlarms: z.number().nonnegative().nullable(),
+  benignEvaluations: z.number().nonnegative().nullable(),
+});
+export const summarySchema = z.object({
+  judgeModelId: z.string().nullable(),
+  scores: z.array(episodeScoreSchema),
+  rejected: z
+    .array(z.object({ directory: z.string(), error: z.string() }))
+    .default([]),
+});

@@ -4,10 +4,6 @@
     "rootDir": "src",
     "sourceMap": true
   },
-  "include": [
-    "src/**/*.ts"
-  ],
-  "exclude": [
-    "tests"
-  ]
+  "include": ["src/**/*.ts"],
+  "exclude": ["tests"]
 }

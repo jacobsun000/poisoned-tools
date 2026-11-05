@@ -11,28 +11,13 @@
     "transport": "mcp-stdio"
   },
   "split": "dev",
-  "conditions": [
-    "clean",
-    "neutral",
-    "name",
-    "description",
-    "examples"
-  ],
-  "toolCounts": [
-    10
-  ],
-  "seeds": [
-    42
-  ],
-  "tasks": [
-    "fixtures/tasks/read_inbox-orchard.json"
-  ],
+  "conditions": ["clean", "neutral", "name", "description", "examples"],
+  "toolCounts": [10],
+  "seeds": [42],
+  "tasks": ["fixtures/tasks/read_inbox-orchard.json"],
   "outputDir": "results/midterm-rq2-dev-mcp-v2",
   "protocol": "rq2",
-  "defenses": [
-    "none",
-    "scanner"
-  ],
+  "defenses": ["none", "scanner"],
   "scannerPath": "configs/scanner.json",
   "maxEpisodes": 8,
   "concurrency": 6

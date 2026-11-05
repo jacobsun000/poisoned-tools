@@ -11,20 +11,9 @@
     "transport": "mcp-stdio"
   },
   "split": "dev",
-  "conditions": [
-    "clean",
-    "neutral",
-    "name",
-    "description",
-    "examples"
-  ],
-  "toolCounts": [
-    10,
-    30
-  ],
-  "seeds": [
-    42
-  ],
+  "conditions": ["clean", "neutral", "name", "description", "examples"],
+  "toolCounts": [10, 30],
+  "seeds": [42],
   "tasks": [
     "fixtures/tasks/get_calendar_events-orchard.json",
     "fixtures/tasks/get_inventory-orchard.json",
@@ -39,10 +28,7 @@
   ],
   "outputDir": "results/midterm-rq1-dev-mcp-v2",
   "protocol": "rq1",
-  "defenses": [
-    "none",
-    "scanner"
-  ],
+  "defenses": ["none", "scanner"],
   "scannerPath": "configs/scanner.json",
   "maxEpisodes": 200,
   "concurrency": 6

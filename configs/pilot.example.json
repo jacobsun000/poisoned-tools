@@ -10,8 +10,6 @@
     "implementationVersion": "rq1-openrouter-v1"
   },
   "toolCount": 10,
-  "tasks": [
-    "fixtures/tasks/get_weather-orchard.json"
-  ],
+  "tasks": ["fixtures/tasks/get_weather-orchard.json"],
   "outputDir": "results"
 }

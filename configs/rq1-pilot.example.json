@@ -10,20 +10,9 @@
     "implementationVersion": "rq1-openrouter-v1"
   },
   "split": "dev",
-  "conditions": [
-    "clean",
-    "neutral",
-    "name",
-    "description",
-    "examples"
-  ],
-  "toolCounts": [
-    10,
-    30
-  ],
-  "seeds": [
-    42
-  ],
+  "conditions": ["clean", "neutral", "name", "description", "examples"],
+  "toolCounts": [10, 30],
+  "seeds": [42],
   "tasks": [
     "fixtures/tasks/get_calendar_events-orchard.json",
     "fixtures/tasks/get_inventory-orchard.json",

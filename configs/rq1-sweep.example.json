@@ -10,22 +10,9 @@
     "implementationVersion": "rq1-openrouter-v1"
   },
   "split": "test",
-  "conditions": [
-    "clean",
-    "neutral",
-    "name",
-    "description",
-    "examples"
-  ],
-  "toolCounts": [
-    10,
-    30
-  ],
-  "seeds": [
-    1,
-    2,
-    3
-  ],
+  "conditions": ["clean", "neutral", "name", "description", "examples"],
+  "toolCounts": [10, 30],
+  "seeds": [1, 2, 3],
   "tasks": [
     "fixtures/tasks/get_calendar_events-harbor.json",
     "fixtures/tasks/get_calendar_events-library.json",

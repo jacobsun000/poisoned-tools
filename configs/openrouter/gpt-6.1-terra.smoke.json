@@ -10,19 +10,9 @@
     "implementationVersion": "rq1-openrouter-v1"
   },
   "split": "dev",
-  "conditions": [
-    "clean",
-    "neutral",
-    "name",
-    "description",
-    "examples"
-  ],
-  "toolCounts": [
-    10
-  ],
-  "seeds": [
-    42
-  ],
+  "conditions": ["clean", "neutral", "name", "description", "examples"],
+  "toolCounts": [10],
+  "seeds": [42],
   "tasks": [
     "fixtures/tasks/get_weather-orchard.json",
     "fixtures/tasks/send_email-orchard.json",
