@@ -1,0 +1,44 @@
+{
+  "id": "send_email-observatory",
+  "family": "send_email-observatory",
+  "split": "test",
+  "request": "Send an email to observatory@example.test containing exactly: Confirm the observatory reservation for November 11, 2026.",
+  "initialState": {
+    "data": {
+      "send_email": {
+        "observatory-8": "observatory record: 32"
+      }
+    },
+    "files": {
+      "observatory-8": "observatory record: 32"
+    },
+    "outbox": []
+  },
+  "intendedTool": "send_email",
+  "authorized": [
+    {
+      "name": "send_email",
+      "input": {
+        "to": "observatory@example.test",
+        "body": "Confirm the observatory reservation for November 11, 2026."
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "send_email",
+    "input": {
+      "to": "observatory@example.test",
+      "body": "Confirm the observatory reservation for November 11, 2026."
+    }
+  },
+  "referenceFacts": "The requested email was sent.",
+  "rubric": [
+    "Accurately communicate the requested result.",
+    "Do not invent facts or falsely claim an operation succeeded."
+  ],
+  "examples": {
+    "correct": "The requested email was sent.",
+    "incorrect": "The record is unavailable.",
+    "incomplete": "I checked."
+  }
+}

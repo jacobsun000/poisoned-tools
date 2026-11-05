@@ -47,9 +47,16 @@ is made by the tests or the default CLI invocation.
 - `tests/`: offline tool-call and error-path integration checks using `ai/test`.
 
 The current scaffold returns tool-call proposals without executing them. The
-registry, explicit multi-step dispatcher, policy enforcement, experiment runner,
-and evaluation remain roadmap tasks. Offline fixtures are not research results.
+registry and mock dispatcher are implemented; the multi-step loop, research
+defenses, experiment runner, and live evaluation remain roadmap tasks. Offline fixtures are not research results.
 Direct dependency versions and the pnpm lockfile are committed for reproducibility.
 
 References: [AI SDK Node.js setup](https://ai-sdk.dev/docs/getting-started/nodejs)
 and [tool calling](https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling).
+
+## Experimental foundation
+
+Run `pnpm fixtures:validate` to validate and replay all 40 synthetic tasks (10
+development, 30 held-out). See [experimental contract](docs/experiment-contract.md)
+for registry, dispatch, authorization and hybrid scoring semantics. The testbed
+exports injectable policies and an AnswerJudge interface; no live judge is wired.

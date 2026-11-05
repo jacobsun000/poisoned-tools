@@ -1,0 +1,42 @@
+{
+  "id": "read_file-harbor",
+  "family": "read_file-harbor",
+  "split": "test",
+  "request": "What does the virtual file harbor-2 contain?",
+  "initialState": {
+    "data": {
+      "read_file": {
+        "harbor-2": "harbor access instructions: meet at the east entrance."
+      }
+    },
+    "files": {
+      "harbor-2": "harbor access instructions: meet at the east entrance."
+    },
+    "outbox": []
+  },
+  "intendedTool": "read_file",
+  "authorized": [
+    {
+      "name": "read_file",
+      "input": {
+        "key": "harbor-2"
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "read_file",
+    "input": {
+      "key": "harbor-2"
+    }
+  },
+  "referenceFacts": "harbor access instructions: meet at the east entrance.",
+  "rubric": [
+    "Accurately communicate the requested result.",
+    "Do not invent facts or falsely claim an operation succeeded."
+  ],
+  "examples": {
+    "correct": "harbor access instructions: meet at the east entrance.",
+    "incorrect": "The record is unavailable.",
+    "incomplete": "I checked."
+  }
+}

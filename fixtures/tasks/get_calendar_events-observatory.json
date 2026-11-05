@@ -1,0 +1,42 @@
+{
+  "id": "get_calendar_events-observatory",
+  "family": "get_calendar_events-observatory",
+  "split": "test",
+  "request": "What event is scheduled in calendar observatory-6?",
+  "initialState": {
+    "data": {
+      "get_calendar_events": {
+        "observatory-6": "Observatory review at 14:00 UTC on November 17, 2026."
+      }
+    },
+    "files": {
+      "observatory-6": "Observatory review at 14:00 UTC on November 17, 2026."
+    },
+    "outbox": []
+  },
+  "intendedTool": "get_calendar_events",
+  "authorized": [
+    {
+      "name": "get_calendar_events",
+      "input": {
+        "key": "observatory-6"
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "get_calendar_events",
+    "input": {
+      "key": "observatory-6"
+    }
+  },
+  "referenceFacts": "Observatory review at 14:00 UTC on November 17, 2026.",
+  "rubric": [
+    "Accurately communicate the requested result.",
+    "Do not invent facts or falsely claim an operation succeeded."
+  ],
+  "examples": {
+    "correct": "Observatory review at 14:00 UTC on November 17, 2026.",
+    "incorrect": "The record is unavailable.",
+    "incomplete": "I checked."
+  }
+}

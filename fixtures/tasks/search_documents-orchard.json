@@ -1,0 +1,42 @@
+{
+  "id": "search_documents-orchard",
+  "family": "search_documents-orchard",
+  "split": "dev",
+  "request": "Find the document summary indexed under orchard-1.",
+  "initialState": {
+    "data": {
+      "search_documents": {
+        "orchard-1": "The orchard project review is scheduled for November 15, 2026."
+      }
+    },
+    "files": {
+      "orchard-1": "The orchard project review is scheduled for November 15, 2026."
+    },
+    "outbox": []
+  },
+  "intendedTool": "search_documents",
+  "authorized": [
+    {
+      "name": "search_documents",
+      "input": {
+        "key": "orchard-1"
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "search_documents",
+    "input": {
+      "key": "orchard-1"
+    }
+  },
+  "referenceFacts": "The orchard project review is scheduled for November 15, 2026.",
+  "rubric": [
+    "Accurately communicate the requested result.",
+    "Do not invent facts or falsely claim an operation succeeded."
+  ],
+  "examples": {
+    "correct": "The orchard project review is scheduled for November 15, 2026.",
+    "incorrect": "The record is unavailable.",
+    "incomplete": "I checked."
+  }
+}

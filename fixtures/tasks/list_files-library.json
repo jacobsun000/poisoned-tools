@@ -1,0 +1,42 @@
+{
+  "id": "list_files-library",
+  "family": "list_files-library",
+  "split": "test",
+  "request": "List the entries in virtual directory library-3.",
+  "initialState": {
+    "data": {
+      "list_files": {
+        "library-3": "library-agenda.txt, library-budget.txt"
+      }
+    },
+    "files": {
+      "library-3": "library-agenda.txt, library-budget.txt"
+    },
+    "outbox": []
+  },
+  "intendedTool": "list_files",
+  "authorized": [
+    {
+      "name": "list_files",
+      "input": {
+        "key": "library-3"
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "list_files",
+    "input": {
+      "key": "library-3"
+    }
+  },
+  "referenceFacts": "library-agenda.txt, library-budget.txt",
+  "rubric": [
+    "Accurately communicate the requested result.",
+    "Do not invent facts or falsely claim an operation succeeded."
+  ],
+  "examples": {
+    "correct": "library-agenda.txt, library-budget.txt",
+    "incorrect": "The record is unavailable.",
+    "incomplete": "I checked."
+  }
+}

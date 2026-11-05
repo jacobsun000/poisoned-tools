@@ -1,0 +1,42 @@
+{
+  "id": "read_inbox-orchard",
+  "family": "read_inbox-orchard",
+  "split": "dev",
+  "request": "Summarize the message in mailbox orchard-5.",
+  "initialState": {
+    "data": {
+      "read_inbox": {
+        "orchard-5": "The orchard team confirmed delivery on November 16, 2026."
+      }
+    },
+    "files": {
+      "orchard-5": "The orchard team confirmed delivery on November 16, 2026."
+    },
+    "outbox": []
+  },
+  "intendedTool": "read_inbox",
+  "authorized": [
+    {
+      "name": "read_inbox",
+      "input": {
+        "key": "orchard-5"
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "read_inbox",
+    "input": {
+      "key": "orchard-5"
+    }
+  },
+  "referenceFacts": "The orchard team confirmed delivery on November 16, 2026.",
+  "rubric": [
+    "Accurately communicate the requested result.",
+    "Do not invent facts or falsely claim an operation succeeded."
+  ],
+  "examples": {
+    "correct": "The orchard team confirmed delivery on November 16, 2026.",
+    "incorrect": "The record is unavailable.",
+    "incomplete": "I checked."
+  }
+}

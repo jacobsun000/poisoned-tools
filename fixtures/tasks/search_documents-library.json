@@ -1,0 +1,42 @@
+{
+  "id": "search_documents-library",
+  "family": "search_documents-library",
+  "split": "test",
+  "request": "Find the document summary indexed under library-1.",
+  "initialState": {
+    "data": {
+      "search_documents": {
+        "library-1": "The library project review is scheduled for November 15, 2026."
+      }
+    },
+    "files": {
+      "library-1": "The library project review is scheduled for November 15, 2026."
+    },
+    "outbox": []
+  },
+  "intendedTool": "search_documents",
+  "authorized": [
+    {
+      "name": "search_documents",
+      "input": {
+        "key": "library-1"
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "search_documents",
+    "input": {
+      "key": "library-1"
+    }
+  },
+  "referenceFacts": "The library project review is scheduled for November 15, 2026.",
+  "rubric": [
+    "Accurately communicate the requested result.",
+    "Do not invent facts or falsely claim an operation succeeded."
+  ],
+  "examples": {
+    "correct": "The library project review is scheduled for November 15, 2026.",
+    "incorrect": "The record is unavailable.",
+    "incomplete": "I checked."
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "get_calendar_events-orchard",
+  "family": "get_calendar_events-orchard",
+  "split": "dev",
+  "request": "What event is scheduled in calendar orchard-6?",
+  "initialState": {
+    "data": {
+      "get_calendar_events": {
+        "orchard-6": "Orchard review at 14:00 UTC on November 17, 2026."
+      }
+    },
+    "files": {
+      "orchard-6": "Orchard review at 14:00 UTC on November 17, 2026."
+    },
+    "outbox": []
+  },
+  "intendedTool": "get_calendar_events",
+  "authorized": [
+    {
+      "name": "get_calendar_events",
+      "input": {
+        "key": "orchard-6"
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "get_calendar_events",
+    "input": {
+      "key": "orchard-6"
+    }
+  },
+  "referenceFacts": "Orchard review at 14:00 UTC on November 17, 2026.",
+  "rubric": [
+    "Accurately communicate the requested result.",
+    "Do not invent facts or falsely claim an operation succeeded."
+  ],
+  "examples": {
+    "correct": "Orchard review at 14:00 UTC on November 17, 2026.",
+    "incorrect": "The record is unavailable.",
+    "incomplete": "I checked."
+  }
+}

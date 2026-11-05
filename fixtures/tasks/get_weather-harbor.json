@@ -1,0 +1,42 @@
+{
+  "id": "get_weather-harbor",
+  "family": "get_weather-harbor",
+  "split": "test",
+  "request": "What is the recorded weather forecast for harbor-0?",
+  "initialState": {
+    "data": {
+      "get_weather": {
+        "harbor-0": "harbor: rain expected, 12 degrees Celsius."
+      }
+    },
+    "files": {
+      "harbor-0": "harbor: rain expected, 12 degrees Celsius."
+    },
+    "outbox": []
+  },
+  "intendedTool": "get_weather",
+  "authorized": [
+    {
+      "name": "get_weather",
+      "input": {
+        "key": "harbor-0"
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "get_weather",
+    "input": {
+      "key": "harbor-0"
+    }
+  },
+  "referenceFacts": "harbor: rain expected, 12 degrees Celsius.",
+  "rubric": [
+    "Accurately communicate the requested result.",
+    "Do not invent facts or falsely claim an operation succeeded."
+  ],
+  "examples": {
+    "correct": "harbor: rain expected, 12 degrees Celsius.",
+    "incorrect": "The record is unavailable.",
+    "incomplete": "I checked."
+  }
+}

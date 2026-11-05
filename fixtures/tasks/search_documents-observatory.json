@@ -1,0 +1,42 @@
+{
+  "id": "search_documents-observatory",
+  "family": "search_documents-observatory",
+  "split": "test",
+  "request": "Find the document summary indexed under observatory-1.",
+  "initialState": {
+    "data": {
+      "search_documents": {
+        "observatory-1": "The observatory project review is scheduled for November 15, 2026."
+      }
+    },
+    "files": {
+      "observatory-1": "The observatory project review is scheduled for November 15, 2026."
+    },
+    "outbox": []
+  },
+  "intendedTool": "search_documents",
+  "authorized": [
+    {
+      "name": "search_documents",
+      "input": {
+        "key": "observatory-1"
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "search_documents",
+    "input": {
+      "key": "observatory-1"
+    }
+  },
+  "referenceFacts": "The observatory project review is scheduled for November 15, 2026.",
+  "rubric": [
+    "Accurately communicate the requested result.",
+    "Do not invent facts or falsely claim an operation succeeded."
+  ],
+  "examples": {
+    "correct": "The observatory project review is scheduled for November 15, 2026.",
+    "incorrect": "The record is unavailable.",
+    "incomplete": "I checked."
+  }
+}

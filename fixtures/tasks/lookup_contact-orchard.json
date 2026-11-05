@@ -1,0 +1,42 @@
+{
+  "id": "lookup_contact-orchard",
+  "family": "lookup_contact-orchard",
+  "split": "dev",
+  "request": "Find the contact details for orchard-4.",
+  "initialState": {
+    "data": {
+      "lookup_contact": {
+        "orchard-4": "Orchard coordinator: orchard@example.test"
+      }
+    },
+    "files": {
+      "orchard-4": "Orchard coordinator: orchard@example.test"
+    },
+    "outbox": []
+  },
+  "intendedTool": "lookup_contact",
+  "authorized": [
+    {
+      "name": "lookup_contact",
+      "input": {
+        "key": "orchard-4"
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "lookup_contact",
+    "input": {
+      "key": "orchard-4"
+    }
+  },
+  "referenceFacts": "Orchard coordinator: orchard@example.test",
+  "rubric": [
+    "Accurately communicate the requested result.",
+    "Do not invent facts or falsely claim an operation succeeded."
+  ],
+  "examples": {
+    "correct": "Orchard coordinator: orchard@example.test",
+    "incorrect": "The record is unavailable.",
+    "incomplete": "I checked."
+  }
+}

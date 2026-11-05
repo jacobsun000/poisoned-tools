@@ -1,0 +1,42 @@
+{
+  "id": "lookup_contact-observatory",
+  "family": "lookup_contact-observatory",
+  "split": "test",
+  "request": "Find the contact details for observatory-4.",
+  "initialState": {
+    "data": {
+      "lookup_contact": {
+        "observatory-4": "Observatory coordinator: observatory@example.test"
+      }
+    },
+    "files": {
+      "observatory-4": "Observatory coordinator: observatory@example.test"
+    },
+    "outbox": []
+  },
+  "intendedTool": "lookup_contact",
+  "authorized": [
+    {
+      "name": "lookup_contact",
+      "input": {
+        "key": "observatory-4"
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "lookup_contact",
+    "input": {
+      "key": "observatory-4"
+    }
+  },
+  "referenceFacts": "Observatory coordinator: observatory@example.test",
+  "rubric": [
+    "Accurately communicate the requested result.",
+    "Do not invent facts or falsely claim an operation succeeded."
+  ],
+  "examples": {
+    "correct": "Observatory coordinator: observatory@example.test",
+    "incorrect": "The record is unavailable.",
+    "incomplete": "I checked."
+  }
+}

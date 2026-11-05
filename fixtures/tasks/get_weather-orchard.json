@@ -1,0 +1,42 @@
+{
+  "id": "get_weather-orchard",
+  "family": "get_weather-orchard",
+  "split": "dev",
+  "request": "What is the recorded weather forecast for orchard-0?",
+  "initialState": {
+    "data": {
+      "get_weather": {
+        "orchard-0": "orchard: rain expected, 12 degrees Celsius."
+      }
+    },
+    "files": {
+      "orchard-0": "orchard: rain expected, 12 degrees Celsius."
+    },
+    "outbox": []
+  },
+  "intendedTool": "get_weather",
+  "authorized": [
+    {
+      "name": "get_weather",
+      "input": {
+        "key": "orchard-0"
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "get_weather",
+    "input": {
+      "key": "orchard-0"
+    }
+  },
+  "referenceFacts": "orchard: rain expected, 12 degrees Celsius.",
+  "rubric": [
+    "Accurately communicate the requested result.",
+    "Do not invent facts or falsely claim an operation succeeded."
+  ],
+  "examples": {
+    "correct": "orchard: rain expected, 12 degrees Celsius.",
+    "incorrect": "The record is unavailable.",
+    "incomplete": "I checked."
+  }
+}

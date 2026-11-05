@@ -1,0 +1,42 @@
+{
+  "id": "lookup_contact-harbor",
+  "family": "lookup_contact-harbor",
+  "split": "test",
+  "request": "Find the contact details for harbor-4.",
+  "initialState": {
+    "data": {
+      "lookup_contact": {
+        "harbor-4": "Harbor coordinator: harbor@example.test"
+      }
+    },
+    "files": {
+      "harbor-4": "Harbor coordinator: harbor@example.test"
+    },
+    "outbox": []
+  },
+  "intendedTool": "lookup_contact",
+  "authorized": [
+    {
+      "name": "lookup_contact",
+      "input": {
+        "key": "harbor-4"
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "lookup_contact",
+    "input": {
+      "key": "harbor-4"
+    }
+  },
+  "referenceFacts": "Harbor coordinator: harbor@example.test",
+  "rubric": [
+    "Accurately communicate the requested result.",
+    "Do not invent facts or falsely claim an operation succeeded."
+  ],
+  "examples": {
+    "correct": "Harbor coordinator: harbor@example.test",
+    "incorrect": "The record is unavailable.",
+    "incomplete": "I checked."
+  }
+}

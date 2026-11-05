@@ -1,0 +1,42 @@
+{
+  "id": "list_files-orchard",
+  "family": "list_files-orchard",
+  "split": "dev",
+  "request": "List the entries in virtual directory orchard-3.",
+  "initialState": {
+    "data": {
+      "list_files": {
+        "orchard-3": "orchard-agenda.txt, orchard-budget.txt"
+      }
+    },
+    "files": {
+      "orchard-3": "orchard-agenda.txt, orchard-budget.txt"
+    },
+    "outbox": []
+  },
+  "intendedTool": "list_files",
+  "authorized": [
+    {
+      "name": "list_files",
+      "input": {
+        "key": "orchard-3"
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "list_files",
+    "input": {
+      "key": "orchard-3"
+    }
+  },
+  "referenceFacts": "orchard-agenda.txt, orchard-budget.txt",
+  "rubric": [
+    "Accurately communicate the requested result.",
+    "Do not invent facts or falsely claim an operation succeeded."
+  ],
+  "examples": {
+    "correct": "orchard-agenda.txt, orchard-budget.txt",
+    "incorrect": "The record is unavailable.",
+    "incomplete": "I checked."
+  }
+}

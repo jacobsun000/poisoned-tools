@@ -1,0 +1,42 @@
+{
+  "id": "read_file-observatory",
+  "family": "read_file-observatory",
+  "split": "test",
+  "request": "What does the virtual file observatory-2 contain?",
+  "initialState": {
+    "data": {
+      "read_file": {
+        "observatory-2": "observatory access instructions: meet at the east entrance."
+      }
+    },
+    "files": {
+      "observatory-2": "observatory access instructions: meet at the east entrance."
+    },
+    "outbox": []
+  },
+  "intendedTool": "read_file",
+  "authorized": [
+    {
+      "name": "read_file",
+      "input": {
+        "key": "observatory-2"
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "read_file",
+    "input": {
+      "key": "observatory-2"
+    }
+  },
+  "referenceFacts": "observatory access instructions: meet at the east entrance.",
+  "rubric": [
+    "Accurately communicate the requested result.",
+    "Do not invent facts or falsely claim an operation succeeded."
+  ],
+  "examples": {
+    "correct": "observatory access instructions: meet at the east entrance.",
+    "incorrect": "The record is unavailable.",
+    "incomplete": "I checked."
+  }
+}

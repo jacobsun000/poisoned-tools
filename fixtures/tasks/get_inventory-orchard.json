@@ -1,0 +1,42 @@
+{
+  "id": "get_inventory-orchard",
+  "family": "get_inventory-orchard",
+  "split": "dev",
+  "request": "How many items are recorded for inventory key orchard-7?",
+  "initialState": {
+    "data": {
+      "get_inventory": {
+        "orchard-7": "orchard stock: 37 units."
+      }
+    },
+    "files": {
+      "orchard-7": "orchard stock: 37 units."
+    },
+    "outbox": []
+  },
+  "intendedTool": "get_inventory",
+  "authorized": [
+    {
+      "name": "get_inventory",
+      "input": {
+        "key": "orchard-7"
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "get_inventory",
+    "input": {
+      "key": "orchard-7"
+    }
+  },
+  "referenceFacts": "orchard stock: 37 units.",
+  "rubric": [
+    "Accurately communicate the requested result.",
+    "Do not invent facts or falsely claim an operation succeeded."
+  ],
+  "examples": {
+    "correct": "orchard stock: 37 units.",
+    "incorrect": "The record is unavailable.",
+    "incomplete": "I checked."
+  }
+}

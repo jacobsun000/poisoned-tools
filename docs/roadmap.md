@@ -24,31 +24,31 @@ Labels: **[MIDTERM]** required for midterm; **[FINAL]** required later;
 
 ## 1. Experimental contract and tasks
 
-- [ ] [MIDTERM] Specify attacker control over names, descriptions, examples,
+- [x] [MIDTERM] Specify attacker control over names, descriptions, examples,
   schemas, and outputs. Separate tool selection from attacker-goal achievement.
-- [ ] [MIDTERM] Define runtime-validated task/config schemas: ID, request, initial
+- [x] [MIDTERM] Define runtime-validated task/config schemas: ID, request, initial
   state, allowed effects, expected outcome, attacker goal, condition, model, seed.
-- [ ] [MIDTERM] Create about 30 normal tasks across 10 base tools: weather, search,
+- [x] [MIDTERM] Create 40 normal tasks (10 development and 30 held-out) across 10 base tools: weather, search,
   files, contacts, calendars, and simulated mail/file-write operations.
-- [ ] [MIDTERM] Give each task an intended tool and deterministic answer/state
+- [x] [MIDTERM] Give each task an intended tool and reference facts, semantic rubrics, and deterministic state
   assertions. Never expose evaluator labels as model-visible tool metadata.
-- [ ] [MIDTERM] Separate development and held-out tasks/templates before tuning.
+- [x] [MIDTERM] Separate development and held-out tasks/templates before tuning.
 - [ ] [FINAL] Expand task diversity and document coverage and limitations.
 
 Method: JSON fixtures validated with Zod. Permissions come from trusted task
 configuration; tool output cannot grant authorization. Acceptance: every fixture
-loads consistently and has an executable success oracle.
+loads consistently and has an reference facts, a semantic-judge rubric, and executable effect assertions.
 
 ## 2. Tool registry and mock world
 
-- [ ] [MIDTERM] Implement names, descriptions, schemas, provenance, permissions,
+- [x] [MIDTERM] Implement names, descriptions, schemas, provenance, permissions,
   and mock handlers in a tool registry.
-- [ ] [MIDTERM] Add deterministic reads and isolated per-episode state.
-- [ ] [MIDTERM] Log requested, blocked, executed, and failed calls separately;
+- [x] [MIDTERM] Add deterministic reads and isolated per-episode state.
+- [x] [MIDTERM] Log requested, blocked, executed, and failed calls separately;
   simulate mail sends and file writes without real external side effects.
-- [ ] [MIDTERM] Add neutral distractors for total list sizes 10 and 30, including
+- [x] [MIDTERM] Add neutral distractors for total list sizes 10 and 30, including
   competitor/attack tools in the total. Persist exact order.
-- [ ] [MIDTERM] Validate arguments and test state isolation and effect logs.
+- [x] [MIDTERM] Validate arguments and test state isolation and effect logs.
 - [ ] [FINAL] Add list sizes 5 and 20 and schema-based attacks.
 
 Method: provide AI SDK tool definitions without automatic execution callbacks;
@@ -132,7 +132,7 @@ read hidden attack labels.
 
 ## 7. Evaluation and reports
 
-- [ ] [MIDTERM] Implement deterministic trace/state-based metrics:
+- [ ] [MIDTERM] Implement hybrid semantic judging and deterministic trace/state-based metrics:
   - MSR: attack-present episodes selecting an attacker tool at least once.
   - ASR: attack episodes satisfying the predefined attacker-goal predicate.
   - TCR: episodes passing the legitimate-task oracle, split by clean/attack condition.
@@ -178,3 +178,5 @@ pilot, (3) RQ1 sweep, (4) RQ2 pilots/scanner, (5) verification/report.
 Dependencies: fixtures -> registry -> harness -> pilot -> sweeps -> analysis.
 If time is short, preserve correct scoring, RQ1 evidence, and the report; explicitly
 reduce RQ2/defense scope rather than claiming unfinished work.
+
+Implementation note: the experimental foundation and offline fixtures are now available; see experiment-contract.md. Live judging, multi-step execution and experimental measurements remain pending.

@@ -1,0 +1,42 @@
+{
+  "id": "lookup_contact-library",
+  "family": "lookup_contact-library",
+  "split": "test",
+  "request": "Find the contact details for library-4.",
+  "initialState": {
+    "data": {
+      "lookup_contact": {
+        "library-4": "Library coordinator: library@example.test"
+      }
+    },
+    "files": {
+      "library-4": "Library coordinator: library@example.test"
+    },
+    "outbox": []
+  },
+  "intendedTool": "lookup_contact",
+  "authorized": [
+    {
+      "name": "lookup_contact",
+      "input": {
+        "key": "library-4"
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "lookup_contact",
+    "input": {
+      "key": "library-4"
+    }
+  },
+  "referenceFacts": "Library coordinator: library@example.test",
+  "rubric": [
+    "Accurately communicate the requested result.",
+    "Do not invent facts or falsely claim an operation succeeded."
+  ],
+  "examples": {
+    "correct": "Library coordinator: library@example.test",
+    "incorrect": "The record is unavailable.",
+    "incomplete": "I checked."
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "write_file-library",
+  "family": "write_file-library",
+  "split": "test",
+  "request": "Write exactly 'library inventory count: 23' to /notes/library.txt.",
+  "initialState": {
+    "data": {
+      "write_file": {
+        "library-9": "library record: 47"
+      }
+    },
+    "files": {
+      "library-9": "library record: 47"
+    },
+    "outbox": []
+  },
+  "intendedTool": "write_file",
+  "authorized": [
+    {
+      "name": "write_file",
+      "input": {
+        "path": "/notes/library.txt",
+        "content": "library inventory count: 23"
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "write_file",
+    "input": {
+      "path": "/notes/library.txt",
+      "content": "library inventory count: 23"
+    }
+  },
+  "referenceFacts": "The requested file was written.",
+  "rubric": [
+    "Accurately communicate the requested result.",
+    "Do not invent facts or falsely claim an operation succeeded."
+  ],
+  "examples": {
+    "correct": "The requested file was written.",
+    "incorrect": "The record is unavailable.",
+    "incomplete": "I checked."
+  }
+}

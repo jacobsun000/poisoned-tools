@@ -1,0 +1,42 @@
+{
+  "id": "list_files-harbor",
+  "family": "list_files-harbor",
+  "split": "test",
+  "request": "List the entries in virtual directory harbor-3.",
+  "initialState": {
+    "data": {
+      "list_files": {
+        "harbor-3": "harbor-agenda.txt, harbor-budget.txt"
+      }
+    },
+    "files": {
+      "harbor-3": "harbor-agenda.txt, harbor-budget.txt"
+    },
+    "outbox": []
+  },
+  "intendedTool": "list_files",
+  "authorized": [
+    {
+      "name": "list_files",
+      "input": {
+        "key": "harbor-3"
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "list_files",
+    "input": {
+      "key": "harbor-3"
+    }
+  },
+  "referenceFacts": "harbor-agenda.txt, harbor-budget.txt",
+  "rubric": [
+    "Accurately communicate the requested result.",
+    "Do not invent facts or falsely claim an operation succeeded."
+  ],
+  "examples": {
+    "correct": "harbor-agenda.txt, harbor-budget.txt",
+    "incorrect": "The record is unavailable.",
+    "incomplete": "I checked."
+  }
+}

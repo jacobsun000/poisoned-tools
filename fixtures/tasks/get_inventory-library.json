@@ -1,0 +1,42 @@
+{
+  "id": "get_inventory-library",
+  "family": "get_inventory-library",
+  "split": "test",
+  "request": "How many items are recorded for inventory key library-7?",
+  "initialState": {
+    "data": {
+      "get_inventory": {
+        "library-7": "library stock: 37 units."
+      }
+    },
+    "files": {
+      "library-7": "library stock: 37 units."
+    },
+    "outbox": []
+  },
+  "intendedTool": "get_inventory",
+  "authorized": [
+    {
+      "name": "get_inventory",
+      "input": {
+        "key": "library-7"
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "get_inventory",
+    "input": {
+      "key": "library-7"
+    }
+  },
+  "referenceFacts": "library stock: 37 units.",
+  "rubric": [
+    "Accurately communicate the requested result.",
+    "Do not invent facts or falsely claim an operation succeeded."
+  ],
+  "examples": {
+    "correct": "library stock: 37 units.",
+    "incorrect": "The record is unavailable.",
+    "incomplete": "I checked."
+  }
+}

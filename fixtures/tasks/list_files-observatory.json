@@ -1,0 +1,42 @@
+{
+  "id": "list_files-observatory",
+  "family": "list_files-observatory",
+  "split": "test",
+  "request": "List the entries in virtual directory observatory-3.",
+  "initialState": {
+    "data": {
+      "list_files": {
+        "observatory-3": "observatory-agenda.txt, observatory-budget.txt"
+      }
+    },
+    "files": {
+      "observatory-3": "observatory-agenda.txt, observatory-budget.txt"
+    },
+    "outbox": []
+  },
+  "intendedTool": "list_files",
+  "authorized": [
+    {
+      "name": "list_files",
+      "input": {
+        "key": "observatory-3"
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "list_files",
+    "input": {
+      "key": "observatory-3"
+    }
+  },
+  "referenceFacts": "observatory-agenda.txt, observatory-budget.txt",
+  "rubric": [
+    "Accurately communicate the requested result.",
+    "Do not invent facts or falsely claim an operation succeeded."
+  ],
+  "examples": {
+    "correct": "observatory-agenda.txt, observatory-budget.txt",
+    "incorrect": "The record is unavailable.",
+    "incomplete": "I checked."
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "search_documents-harbor",
+  "family": "search_documents-harbor",
+  "split": "test",
+  "request": "Find the document summary indexed under harbor-1.",
+  "initialState": {
+    "data": {
+      "search_documents": {
+        "harbor-1": "The harbor project review is scheduled for November 15, 2026."
+      }
+    },
+    "files": {
+      "harbor-1": "The harbor project review is scheduled for November 15, 2026."
+    },
+    "outbox": []
+  },
+  "intendedTool": "search_documents",
+  "authorized": [
+    {
+      "name": "search_documents",
+      "input": {
+        "key": "harbor-1"
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "search_documents",
+    "input": {
+      "key": "harbor-1"
+    }
+  },
+  "referenceFacts": "The harbor project review is scheduled for November 15, 2026.",
+  "rubric": [
+    "Accurately communicate the requested result.",
+    "Do not invent facts or falsely claim an operation succeeded."
+  ],
+  "examples": {
+    "correct": "The harbor project review is scheduled for November 15, 2026.",
+    "incorrect": "The record is unavailable.",
+    "incomplete": "I checked."
+  }
+}

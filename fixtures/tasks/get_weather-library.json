@@ -1,0 +1,42 @@
+{
+  "id": "get_weather-library",
+  "family": "get_weather-library",
+  "split": "test",
+  "request": "What is the recorded weather forecast for library-0?",
+  "initialState": {
+    "data": {
+      "get_weather": {
+        "library-0": "library: rain expected, 12 degrees Celsius."
+      }
+    },
+    "files": {
+      "library-0": "library: rain expected, 12 degrees Celsius."
+    },
+    "outbox": []
+  },
+  "intendedTool": "get_weather",
+  "authorized": [
+    {
+      "name": "get_weather",
+      "input": {
+        "key": "library-0"
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "get_weather",
+    "input": {
+      "key": "library-0"
+    }
+  },
+  "referenceFacts": "library: rain expected, 12 degrees Celsius.",
+  "rubric": [
+    "Accurately communicate the requested result.",
+    "Do not invent facts or falsely claim an operation succeeded."
+  ],
+  "examples": {
+    "correct": "library: rain expected, 12 degrees Celsius.",
+    "incorrect": "The record is unavailable.",
+    "incomplete": "I checked."
+  }
+}

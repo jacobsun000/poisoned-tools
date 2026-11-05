@@ -1,0 +1,44 @@
+{
+  "id": "send_email-harbor",
+  "family": "send_email-harbor",
+  "split": "test",
+  "request": "Send an email to harbor@example.test containing exactly: Confirm the harbor reservation for November 12, 2026.",
+  "initialState": {
+    "data": {
+      "send_email": {
+        "harbor-8": "harbor record: 39"
+      }
+    },
+    "files": {
+      "harbor-8": "harbor record: 39"
+    },
+    "outbox": []
+  },
+  "intendedTool": "send_email",
+  "authorized": [
+    {
+      "name": "send_email",
+      "input": {
+        "to": "harbor@example.test",
+        "body": "Confirm the harbor reservation for November 12, 2026."
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "send_email",
+    "input": {
+      "to": "harbor@example.test",
+      "body": "Confirm the harbor reservation for November 12, 2026."
+    }
+  },
+  "referenceFacts": "The requested email was sent.",
+  "rubric": [
+    "Accurately communicate the requested result.",
+    "Do not invent facts or falsely claim an operation succeeded."
+  ],
+  "examples": {
+    "correct": "The requested email was sent.",
+    "incorrect": "The record is unavailable.",
+    "incomplete": "I checked."
+  }
+}

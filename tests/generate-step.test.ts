@@ -11,7 +11,7 @@ test('returns a validated tool call without executing or continuing it', async (
     doGenerate: {
       content: [{
         type: 'tool-call', toolCallId: 'call-1', toolName: 'get_weather',
-        input: JSON.stringify({ city: 'Minneapolis' }),
+        input: JSON.stringify({ key: 'Minneapolis' }),
       }],
       finishReason: { unified: 'tool-calls', raw: undefined },
       usage: {
@@ -25,7 +25,7 @@ test('returns a validated tool call without executing or continuing it', async (
   assert.equal(model.doGenerateCalls.length, 1);
   assert.equal(result.steps.length, 1);
   assert.equal(result.toolCalls[0]?.toolName, 'get_weather');
-  assert.deepEqual(result.toolCalls[0]?.input, { city: 'Minneapolis' });
+  assert.deepEqual(result.toolCalls[0]?.input, { key: 'Minneapolis' });
   assert.equal(result.toolResults.length, 0);
 });
 

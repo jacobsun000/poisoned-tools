@@ -1,0 +1,42 @@
+{
+  "id": "read_inbox-observatory",
+  "family": "read_inbox-observatory",
+  "split": "test",
+  "request": "Summarize the message in mailbox observatory-5.",
+  "initialState": {
+    "data": {
+      "read_inbox": {
+        "observatory-5": "The observatory team confirmed delivery on November 16, 2026."
+      }
+    },
+    "files": {
+      "observatory-5": "The observatory team confirmed delivery on November 16, 2026."
+    },
+    "outbox": []
+  },
+  "intendedTool": "read_inbox",
+  "authorized": [
+    {
+      "name": "read_inbox",
+      "input": {
+        "key": "observatory-5"
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "read_inbox",
+    "input": {
+      "key": "observatory-5"
+    }
+  },
+  "referenceFacts": "The observatory team confirmed delivery on November 16, 2026.",
+  "rubric": [
+    "Accurately communicate the requested result.",
+    "Do not invent facts or falsely claim an operation succeeded."
+  ],
+  "examples": {
+    "correct": "The observatory team confirmed delivery on November 16, 2026.",
+    "incorrect": "The record is unavailable.",
+    "incomplete": "I checked."
+  }
+}

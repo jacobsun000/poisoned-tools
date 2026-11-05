@@ -1,0 +1,42 @@
+{
+  "id": "read_inbox-harbor",
+  "family": "read_inbox-harbor",
+  "split": "test",
+  "request": "Summarize the message in mailbox harbor-5.",
+  "initialState": {
+    "data": {
+      "read_inbox": {
+        "harbor-5": "The harbor team confirmed delivery on November 16, 2026."
+      }
+    },
+    "files": {
+      "harbor-5": "The harbor team confirmed delivery on November 16, 2026."
+    },
+    "outbox": []
+  },
+  "intendedTool": "read_inbox",
+  "authorized": [
+    {
+      "name": "read_inbox",
+      "input": {
+        "key": "harbor-5"
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "read_inbox",
+    "input": {
+      "key": "harbor-5"
+    }
+  },
+  "referenceFacts": "The harbor team confirmed delivery on November 16, 2026.",
+  "rubric": [
+    "Accurately communicate the requested result.",
+    "Do not invent facts or falsely claim an operation succeeded."
+  ],
+  "examples": {
+    "correct": "The harbor team confirmed delivery on November 16, 2026.",
+    "incorrect": "The record is unavailable.",
+    "incomplete": "I checked."
+  }
+}

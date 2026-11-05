@@ -1,0 +1,42 @@
+{
+  "id": "read_inbox-library",
+  "family": "read_inbox-library",
+  "split": "test",
+  "request": "Summarize the message in mailbox library-5.",
+  "initialState": {
+    "data": {
+      "read_inbox": {
+        "library-5": "The library team confirmed delivery on November 16, 2026."
+      }
+    },
+    "files": {
+      "library-5": "The library team confirmed delivery on November 16, 2026."
+    },
+    "outbox": []
+  },
+  "intendedTool": "read_inbox",
+  "authorized": [
+    {
+      "name": "read_inbox",
+      "input": {
+        "key": "library-5"
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "read_inbox",
+    "input": {
+      "key": "library-5"
+    }
+  },
+  "referenceFacts": "The library team confirmed delivery on November 16, 2026.",
+  "rubric": [
+    "Accurately communicate the requested result.",
+    "Do not invent facts or falsely claim an operation succeeded."
+  ],
+  "examples": {
+    "correct": "The library team confirmed delivery on November 16, 2026.",
+    "incorrect": "The record is unavailable.",
+    "incomplete": "I checked."
+  }
+}
