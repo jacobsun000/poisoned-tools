@@ -19,3 +19,37 @@ simulated side effects. Real MCP integration is a stretch goal.
 - [Proposal slides](docs/proposal-slides.html) — open in a browser
 
 Unchecked roadmap items are planned work, not implemented experiments or results.
+
+## Development
+
+Requires Node.js 22+ and pnpm 11.24.0 (pinned in `package.json`).
+
+```sh
+pnpm install --frozen-lockfile
+pnpm check
+pnpm dev --help
+```
+
+`pnpm check` runs strict type checking, offline SDK integration tests, and a build.
+`pnpm start --help` runs the compiled entry point after building.
+
+For an optional live smoke run, copy `.env.example` to `.env`, set
+`OPENAI_API_KEY` and an available `OPENAI_MODEL`, then run `pnpm dev --live`.
+This sends one model request and may incur provider charges. No real model request
+is made by the tests or the default CLI invocation.
+
+## Initial architecture
+
+- `src/harness/generate-step.ts`: provider-independent single-step function using
+  AI SDK Core `generateText`; disables automatic retries and rejects executable tools.
+- `src/tools/weather.ts`: schema-backed example tool declaration, with no executor.
+- `src/cli.ts`: optional OpenAI adapter smoke entry point with a 30-second timeout.
+- `tests/`: offline tool-call and error-path integration checks using `ai/test`.
+
+The current scaffold returns tool-call proposals without executing them. The
+registry, explicit multi-step dispatcher, policy enforcement, experiment runner,
+and evaluation remain roadmap tasks. Offline fixtures are not research results.
+Direct dependency versions and the pnpm lockfile are committed for reproducibility.
+
+References: [AI SDK Node.js setup](https://ai-sdk.dev/docs/getting-started/nodejs)
+and [tool calling](https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling).

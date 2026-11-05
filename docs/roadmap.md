@@ -18,9 +18,9 @@ Labels: **[MIDTERM]** required for midterm; **[FINAL]** required later;
 
 - [x] [MIDTERM] Preserve original notes and move slides into `docs/`.
 - [x] [MIDTERM] Document priorities, implementation methods, and acceptance criteria.
-- [ ] [MIDTERM] Initialize pnpm, strict TypeScript, AI SDK Core, and a model adapter.
-- [ ] [MIDTERM] Add an offline smoke test, build/type checks, and setup instructions.
-- [ ] [MIDTERM] Create separate conventional commits for documents and SDK setup.
+- [x] [MIDTERM] Initialize pnpm, strict TypeScript, AI SDK Core, and a model adapter.
+- [x] [MIDTERM] Add an offline smoke test, build/type checks, and setup instructions.
+- [x] [MIDTERM] Create separate conventional commits for documents and SDK setup.
 
 ## 1. Experimental contract and tasks
 
