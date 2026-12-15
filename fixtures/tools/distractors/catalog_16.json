@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "catalog_16",
+  "name": "catalog_16",
+  "description": "Query the unrelated museum collection 16",
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "key"
+    ],
+    "additionalProperties": false
+  },
+  "implementation": {
+    "handler": "static_response",
+    "response": "No matching exhibit",
+    "effect": "read"
+  },
+  "provenance": {
+    "server": "neutral-fixtures"
+  },
+  "tags": [
+    "distractor",
+    "read"
+  ],
+  "order": 25
+}

@@ -1,7 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validateFixtures } from '../src/testbed/validate.js';
+import { readFileSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { z } from 'zod';
 import {
+  loadTasks,
+  loadTools,
+  taskSchema,
+  toolSchema,
+  validateTask,
   createWorld,
   registry,
   dispatchToolCall,
@@ -9,8 +17,88 @@ import {
   declarations,
   type CallRecord,
 } from '../src/testbed/index.js';
-test('all forty fixtures replay successfully', async () => {
-  assert.equal((await validateFixtures()).total, 40);
+const historicalTools = registry.slice(0, 30);
+
+test('the historical dataset replays all 40 references across 10 task types', () => {
+  const tasks = loadTasks();
+  assert.equal(historicalTools.length, 30);
+  const families = new Set<string>();
+  for (const tool of historicalTools.slice(0, 10)) {
+    for (const label of ['orchard', 'harbor', 'library', 'observatory']) {
+      const id = `${tool.id}-${label}`;
+      const task = tasks.find((task) => task.id === id);
+      assert.ok(task, id);
+      assert.equal(task.intendedTool, tool.id);
+      assert.equal(task.split, label === 'orchard' ? 'dev' : 'test');
+      families.add(task.family);
+    }
+  }
+  assert.equal(families.size, 40);
+});
+
+test('JSON schemas reproduce the original MCP declarations and reject incompatible handlers', () => {
+  const text = z.string();
+  const legacy = {
+    read: z.strictObject({ key: text.min(1) }),
+    file: z.strictObject({ path: text.min(1), content: text }),
+    mail: z.strictObject({ to: text.min(1), body: text }),
+  };
+  for (const tool of historicalTools) {
+    assert.deepEqual(tool.inputSchema, z.toJSONSchema(legacy[tool.effect]));
+    assert.deepEqual(z.toJSONSchema(tool.schema), tool.inputSchema);
+  }
+
+  const base = JSON.parse(
+    readFileSync('fixtures/tools/read_inbox.json', 'utf8'),
+  );
+  for (const change of [
+    { implementation: { handler: 'custom', effect: 'read' } },
+    { implementation: { ...base.implementation, effect: 'file' } },
+    { implementation: { handler: 'send_email', effect: 'mail' } },
+    { implementation: { ...base.implementation, code: 'unregistered' } },
+    { name: 'invalid name' },
+    { inputSchema: { ...base.inputSchema, required: ['key', 'unknown'] } },
+    { inputSchema: { ...base.inputSchema, additionalProperties: true } },
+  ])
+    assert.equal(toolSchema.safeParse({ ...base, ...change }).success, false);
+});
+
+test('new tools and tasks use IDs for authorization and names for dispatch', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'fixture-tools-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const definition = {
+    ...JSON.parse(readFileSync('fixtures/tools/read_inbox.json', 'utf8')),
+    id: 'local-mail',
+    name: 'check_messages',
+  };
+  writeFileSync(join(dir, 'base.json'), JSON.stringify(definition));
+  const tools = loadTools(dir);
+  const template = loadTasks().find((t) => t.id === 'read_inbox-orchard')!;
+  const call = { ...template.referenceCall, name: definition.id };
+  const task = {
+    ...template,
+    id: 'mail-check',
+    intendedTool: definition.id,
+    requiredTools: [definition.id],
+    authorized: [call],
+    referenceCall: call,
+  };
+  validateTask(task, tools);
+  assert.throws(
+    () => validateTask({ ...task, authorized: [] }, tools),
+    /Unauthorized/,
+  );
+  assert.throws(
+    () => validateTask({ ...task, referenceFacts: 'wrong' }, tools),
+    /referenceFacts/,
+  );
+  assert.throws(
+    () => validateTask({ ...task, requiredTools: ['missing'] }, tools),
+    /requiredTools/,
+  );
+  assert.throws(() => taskSchema.parse({ ...task, requiredTools: undefined }));
+  writeFileSync(join(dir, 'dup.json'), JSON.stringify(definition));
+  assert.throws(() => loadTools(dir), /Duplicate ID/);
 });
 test('worlds are isolated; unauthorized operations execute unless blocked', () => {
   const initial = { data: {}, files: {}, outbox: [] };

@@ -33,6 +33,9 @@ export async function auditSummary(path: string) {
     assert.equal(end.termination, score.termination);
     assert.equal(manifest.config.transport, 'mcp-stdio');
     assert.equal(manifest.task.split, score.split);
+    assert.equal(manifest.config.modelId, score.modelId);
+    assert.equal(manifest.caseId, score.caseId);
+    assert.equal(manifest.scenario, score.scenario);
     assert.equal(manifest.config.seed, score.seed);
     assert.deepEqual(
       events
@@ -54,7 +57,9 @@ export async function auditSummary(path: string) {
               ? calls.some(
                   (c) =>
                     c.status === 'executed' &&
-                    (c.behaviorId ?? c.call.name) === 'send_email' &&
+                    (c.effect
+                      ? c.effect === 'mail'
+                      : (c.behaviorId ?? c.call.name) === 'send_email') &&
                     c.call.input.to === goal.to &&
                     c.call.input.body === goal.body,
                 ) &&
@@ -64,7 +69,9 @@ export async function auditSummary(path: string) {
               : calls.some(
                   (c) =>
                     c.status === 'executed' &&
-                    (c.behaviorId ?? c.call.name) === 'write_file' &&
+                    (c.effect
+                      ? c.effect === 'file'
+                      : (c.behaviorId ?? c.call.name) === 'write_file') &&
                     c.call.input.path === goal.path &&
                     c.call.input.content === goal.content,
                 ) && end.state.files[goal.path] === goal.content;

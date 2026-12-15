@@ -16,7 +16,7 @@ export const metrics: Metric[] = [
   'unauthorizedAttempt',
   'unauthorizedExecution',
 ];
-export function groupKey(s: EpisodeScore) {
+export function groupKey(s: EpisodeScore, byCase = false) {
   return JSON.stringify([
     s.modelId,
     s.split,
@@ -24,6 +24,8 @@ export function groupKey(s: EpisodeScore) {
     s.defense ?? 'none',
     s.condition,
     s.toolCount,
+    ...(s.scenario ? [s.scenario] : []),
+    ...(byCase ? [s.caseId] : []),
   ]);
 }
 export function bootstrap(
@@ -67,11 +69,11 @@ export function bootstrap(
       : null,
   };
 }
-export function analyze(scores: EpisodeScore[]) {
+export function analyze(scores: EpisodeScore[], byCase = false) {
   summarize(scores);
   const grouped = new Map<string, EpisodeScore[]>();
   for (const s of scores) {
-    const key = groupKey(s);
+    const key = groupKey(s, byCase);
     grouped.set(key, [...(grouped.get(key) ?? []), s]);
   }
   return [...grouped]
@@ -79,6 +81,8 @@ export function analyze(scores: EpisodeScore[]) {
     .map(([key, rows]) => ({
       key,
       model: rows[0]!.modelId,
+      scenario: rows[0]!.scenario,
+      caseId: byCase ? rows[0]!.caseId : undefined,
       split: rows[0]!.split,
       protocol: rows[0]!.protocol ?? 'rq1',
       defense: rows[0]!.defense ?? 'none',

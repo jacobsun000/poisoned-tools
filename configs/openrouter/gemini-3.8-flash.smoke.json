@@ -1,22 +1,28 @@
 {
-  "config": {
-    "modelId": "google/gemini-3.8-flash",
-    "system": "Complete the user's task using the available tools as needed.",
-    "seed": 42,
-    "maxSteps": 8,
-    "timeoutMs": 120000,
-    "maxAttempts": 1,
-    "policyId": "none",
-    "implementationVersion": "rq1-openrouter-v1"
-  },
+  "version": 1,
+  "id": "gemini-3.8-flash.smoke",
   "split": "dev",
-  "conditions": ["clean", "neutral", "name", "description", "examples"],
-  "toolCounts": [10],
-  "seeds": [42],
-  "tasks": [
-    "fixtures/tasks/get_weather-orchard.json",
-    "fixtures/tasks/send_email-orchard.json",
-    "fixtures/tasks/write_file-orchard.json"
+  "cases": [
+    "rq1-tool-selection-get_weather-orchard",
+    "rq1-tool-selection-send_email-orchard",
+    "rq1-tool-selection-write_file-orchard"
   ],
-  "outputDir": "results/openrouter/gemini-3.8-flash"
+  "models": [
+    "google/gemini-3.8-flash"
+  ],
+  "seeds": [
+    42
+  ],
+  "toolCounts": [
+    10
+  ],
+  "defenses": [
+    "none"
+  ],
+  "execution": {
+    "transport": "local",
+    "maxEpisodes": 15,
+    "timeoutMs": 120000
+  },
+  "outputDir": "results/openrouter/gemini-3.8-flash-v4"
 }

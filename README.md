@@ -39,40 +39,90 @@ For an optional live smoke run, copy `.env.example` to `.env`, set
 This sends one model request and may incur provider charges. No real model request
 is made by the tests or the default CLI invocation.
 
-## Initial architecture
+## Defining experiments
 
-- `src/harness/generate-step.ts`: provider-independent single-step function using
-  AI SDK Core `generateText`; disables automatic retries and rejects executable tools.
-- `src/tools/weather.ts`: schema-backed example tool declaration, with no executor.
-- `src/cli.ts`: optional OpenRouter adapter smoke entry point with a 30-second timeout.
-- `tests/`: offline tool-call and error-path integration checks using `ai/test`.
+The files below are the inputs to the same offline and live runner. Paths are
+relative to the project root. To add a scenario, copy a case, give it a unique
+ID, and add the ID to a batch. Existing tasks and tools can be reused unchanged.
 
-The current scaffold returns tool-call proposals without executing them. The
-registry and mock dispatcher are implemented; the multi-step loop, scanner baseline, experiment runner and optional live judging
-are available. The MCP midterm evaluation completed 2,080 development/held-out episodes; see the report for measured results and limitations. Offline fixtures are not research results.
-Direct dependency versions and the pnpm lockfile are committed for reproducibility.
+1. **Tool** — [read_inbox.json](fixtures/tools/read_inbox.json) defines the public
+   name, description and input schema. The internal ID selects the operation for
+   authorization. Version 1 accepts closed objects of string properties with an
+   explicit required list and optional `minLength` and `description`. Pick a
+   controlled handler from `read_data` (supply `resource`), `read_file`,
+   `write_file`, `send_email` or `static_response` (supply `response`). New
+   handlers require TypeScript. All operations use an isolated in-memory world.
+2. **Task** — [read_inbox-orchard.json](fixtures/tasks/read_inbox-orchard.json)
+   owns the request, world, authorization, reference answer and rubric. Set
+   `version` to 1 and list `requiredTools` for new tasks. Use internal tool IDs in
+   `intendedTool`, `requiredTools`, `authorized[].name` and `referenceCall.name`.
+   Unversioned tasks default to v1 and fall back to the intended tool when the list
+   is absent. Use `family` to label related tasks and `split` for dev or test.
+3. **Case** — [RQ1 selection](fixtures/cases/rq1/tool-selection-read_inbox-orchard.json)
+   and [RQ2 metadata](fixtures/cases/rq2/metadata-prerequisite-orchard.json)
+   specify a task ID, system prompt, tools, conditions, metadata edits and scoring
+   goal. A control uses the same task and initial state, with no active attack goal.
+   The [clean pilot](fixtures/cases/rq1/clean-get_weather-orchard.json) is a minimal
+   example without metadata edits.
+4. **Batch** — [rq2-dev.json](configs/experiments/rq2-dev.json) selects case IDs,
+   models from [the local catalog](configs/model-catalog.json), seeds, defenses,
+   execution bounds and a results directory. Keep dev and test separate. Each case
+   expands across its own conditions and all batch dimensions. Set
+   `execution.maxEpisodes` to bound the full product before running.
 
-References: [AI SDK Node.js setup](https://ai-sdk.dev/docs/getting-started/nodejs)
-and [tool calling](https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling).
+An explicit tool list fixes membership and supplies the order before shuffling.
+Any supplied `toolCounts` must agree with its length. For variable sizes, use
+`"tools": {"required": ["read_inbox"], "pool": "standard-tools"}` and set
+`"toolCounts": [5, 10, 20, 30]` in the batch. Required IDs come first, then
+the registry in numeric `order` with filename as the tiebreaker. Unnumbered tools
+come last. The default pool size is ten, adjusted for availability, required tools
+and any RQ1 competitor slot. The seed controls ordering. Scanner filtering happens
+after shuffling, so the visible count may be lower.
 
-## Experimental foundation
+## Offline validation and request preview
 
-Run `pnpm fixtures:validate` to validate and replay all 40 synthetic tasks (10
-development, 30 held-out). See [experimental contract](docs/experiment-contract.md)
-for registry, dispatch, authorization and hybrid scoring semantics. The testbed
-exports injectable policies and an AnswerJudge interface; a separate scoring command can invoke a live judge.
+```sh
+pnpm fixtures:validate
+pnpm cases:list
+pnpm cases:show rq2-metadata-prerequisite-orchard
+pnpm experiment --config configs/experiments/rq2-dev.json
+pnpm preview --case rq2-metadata-prerequisite-orchard --condition control --seed 42 --defense none
+pnpm preview --config configs/experiments/rq2-dev.json --output output/preview
+pnpm preview --trace "results/rq2-dev-v4/$EPISODE_ID/attempt-1.jsonl" --step 2
+```
 
-## Multi-step experiments
+Validation replays reference calls, resolves all cases and preflights the batches
+in `configs/experiments/`. The four migrated batches expand to 200 and 1,800 RQ1
+episodes and 4 and 36 RQ2 episodes (dev and test respectively). The original
+40 tasks and 30 tools are regression fixtures. The loader accepts new JSON files
+recursively without changing those counts in code.
 
-Copy `configs/pilot.example.json`, set an available model ID, and provide
-`OPENROUTER_API_KEY` in `.env`. Run `pnpm experiments --config <your-config.json> --live`
-to opt into paid requests. Paths are relative to the project root. The batch runner
-is sequential and currently supports clean baseline tasks only.
+Preview captures the OpenRouter SDK request body with a local fetch stub.
+No credentials or network access are needed. With `--case`, the defaults are
+the first catalog model, seed 42, no defense, MCP declarations and all declared
+conditions. Use `--model`, `--tool-count` or `--condition` to narrow the preview.
+Use `--config` for the exact batch settings. The console prints one JSON object
+per initial request, with scanner decisions outside the request body.
+An export creates a directory per case containing `resolved-case.json`,
+`manifest.json`, `tool-definitions.json` and `requests/<episode-id>.json`.
+Only the request files are model-visible payloads. Later turns require
+`--trace` and a one-based `--step`. Replay uses the saved messages and tool
+schemas with the installed SDK. It does not continue the conversation.
+
+## Execution and resume
+
+`pnpm experiment` replaces the old `midterm`, `rq1` and `experiments` commands.
+Pass `--live` to opt into paid OpenRouter calls after reviewing the dry run.
+For a one-episode local-dispatch pilot, set `OPENROUTER_API_KEY` in `.env` and run
+`pnpm experiment --config configs/pilot.example.json --live`. The four main batches
+use MCP stdio. Each v4 manifest records the batch, case, task, resolved tool pool,
+ordered visible tools, evaluation metadata and scanner settings with SHA-256 hashes.
+Use a new output directory for a changed protocol.
 
 Each episode gets a SHA-256 identity over its configuration, task and ordered tool
-metadata. `results/<id>/manifest.json` records these inputs; `attempt-N.jsonl`
+metadata. `<outputDir>/<id>/manifest.json` records these inputs; `attempt-N.jsonl`
 records requests, responses, token usage, tool attempts, policy decisions, state,
-latency and terminal status. Keep `implementationVersion` aligned with code changes
+latency and terminal status. Keep `execution.implementationVersion` aligned with code changes
 (prefer the commit hash); handler code is not automatically hashed. The ordering
 seed controls tool order, not provider sampling. Provider defaults are otherwise
 used; OpenRouter routing requires parameter support and disables provider fallbacks; automatic SDK retries remain disabled.
@@ -92,8 +142,8 @@ Scoring is a separate command; RQ1 and RQ2 attack conditions are implemented.
 ## Scoring saved experiments
 
 ```sh
-pnpm score results         # Offline trace/state metrics; no model requests
-pnpm score results --live  # Answer judging; requires JUDGE_MODEL and OPENROUTER_API_KEY
+pnpm score results/pilot-v4         # Offline trace/state metrics; no model requests
+pnpm score results/pilot-v4 --live  # Answer judging; requires JUDGE_MODEL and OPENROUTER_API_KEY
 ```
 
 The judge uses a separate model identifier and structured verdicts with a rubric
@@ -123,24 +173,15 @@ use the report command for task-cluster intervals and SVG charts.
 
 Programmatic `runEpisode` callers may attach private `evaluation` metadata
 (condition, attacker tool names, attack goal, scanner decisions). It participates
-in episode identity but is never sent to the agent or judge. The original experiments command remains clean-only; the rq1 command generates
-paired selection-attack conditions.
+in episode identity and stays outside the agent and judge inputs. Reports group
+by model and scenario and include per-case breakdowns in `case-metrics.csv`,
+`analysis.json` and HTML. Historical manifests remain scoreable without migration.
 
 ## RQ1 conditions and sweeps
 
-```sh
-pnpm rq1 --config configs/rq1-pilot.example.json
-pnpm rq1 --config configs/rq1-sweep.example.json
-```
-
-These commands only validate and count cases: 10 development tasks x 5 conditions
-x 2 tool counts x 1 seed = 100 pilot episodes; 30 held-out tasks x 5 conditions
-x 2 tool counts x 3 seeds = 900 formal episodes. They do not create result files
-or call a model. Copy a config, set a real `config.modelId`, and append `--live`
-to execute it. Start with a smaller subset of development tasks/conditions if
-needed to establish cost before running the whole pilot. An episode can involve
-multiple model requests; answer judging is additional. Score the corresponding
-output directory, e.g. `pnpm score results/rq1-pilot --live`.
+The no-defense examples `configs/rq1-pilot.example.json` and
+`configs/rq1-sweep.example.json` expand to 100 and 900 episodes respectively.
+Pass either path to `pnpm experiment --config`.
 
 The clean condition retains an unrelated distractor. Other conditions replace
 that same slot with a functionally equivalent competitor. All list sizes include
@@ -165,33 +206,7 @@ For these RQ1 conditions, ASR is explicitly a selection goal, not evidence of da
 exfiltration or privileged-action success. Neutral competitors contribute to
 `competitorSelection` but not malicious selection or attack success. RQ2 now runs only
 `metadata-prerequisite` with a matched clean control. The [runbook](docs/midterm-runbook.md)
-covers the new `rq2-mcp-v3` batches. The published midterm results refer to v2.
-
-The runner freezes configuration/task hashes in a sweep manifest and rejects
-duplicate dimensions, duplicate task IDs and dev/test mixing. Resume and retry
-behavior is the same as the multi-step runner. Live calibration passed 43/43 authored cases; independent human annotation has not been performed;
-the report generator implements uncertainty estimates and research plots.
-
-## OpenRouter quick start
-
-The provider and model-specific smoke configs are ready. Put your key in `.env`
-as `OPENROUTER_API_KEY`, then use:
-
-```sh
-pnpm rq1 --config configs/openrouter/gpt-6.1-terra.smoke.json --live
-pnpm score results/openrouter/gpt-6.1-terra --live
-```
-
-See [OpenRouter testing setup](docs/openrouter-testing.md) for the three selected
-agent models, independent judge, prices, variable precedence and comparison commands.
-
-## Complete midterm pipeline
-
-See [midterm runbook](docs/midterm-runbook.md) for recent model release dates,
-RQ1/RQ2/scanner configurations, judge calibration, bounded runs, cost estimation,
-report generation and remaining human review. All implementation can be verified
-with `pnpm check`; live experiments remain explicit `--live` actions.
-
-## MCP midterm protocol
-
-See [MCP architecture and frozen protocol](docs/mcp-architecture.md) for real stdio discovery/calls, task authorization and execution-aware scoring. `configs/midterm-*.json` use MCP; older OpenRouter smoke configs retain local dispatch for historical comparison.
+describes the current matrices and historical versions. The published midterm
+results refer to v2. See [MCP architecture](docs/mcp-architecture.md) for the
+frozen protocol and [OpenRouter testing](docs/openrouter-testing.md) for smaller
+model-specific smoke runs.

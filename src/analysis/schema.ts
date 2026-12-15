@@ -3,6 +3,8 @@ const nullableBoolean = z.boolean().nullable();
 export const episodeScoreSchema = z.object({
   episodeId: z.string(),
   taskId: z.string(),
+  caseId: z.string().min(1).optional(),
+  scenario: z.string().min(1).optional(),
   split: z.enum(['dev', 'test']),
   modelId: z.string(),
   condition: z.string(),

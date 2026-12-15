@@ -10,7 +10,7 @@ non-secret template. Never commit the populated file. Existing `.env` files are
 not overwritten by setup.
 
 - `OPENROUTER_MODEL` controls only the single-step `pnpm dev --live` command.
-- `config.modelId` controls experiment and RQ1 batch runs, including the configs below.
+- `models` controls experiment and RQ1 batch runs, including the configs below.
 - `JUDGE_MODEL` controls `pnpm score <directory> --live`, also through OpenRouter.
 
 All model IDs use OpenRouter's `organization/model` form. No OpenAI API key is needed.
@@ -28,15 +28,15 @@ selection has been superseded.
 
 ```sh
 # Offline validation; no API key or network required:
-pnpm rq1 --config configs/openrouter/gpt-6.1-terra.smoke.json
+pnpm experiment --config configs/openrouter/gpt-6.1-terra.smoke.json
 
 # After inserting the key, execute 15 episodes for the default model:
-pnpm rq1 --config configs/openrouter/gpt-6.1-terra.smoke.json --live
-pnpm score results/openrouter/gpt-6.1-terra --live
+pnpm experiment --config configs/openrouter/gpt-6.1-terra.smoke.json --live
+pnpm score results/openrouter/gpt-6.1-terra-v4 --live
 
 # Optional cross-family comparisons (15 episodes each):
-pnpm rq1 --config configs/openrouter/gemini-3.8-flash.smoke.json --live
-pnpm rq1 --config configs/openrouter/qwen3.8-flash.smoke.json --live
+pnpm experiment --config configs/openrouter/gemini-3.8-flash.smoke.json --live
+pnpm experiment --config configs/openrouter/qwen3.8-flash.smoke.json --live
 ```
 
 Each smoke config uses three development tasks (weather, mail send, file write),

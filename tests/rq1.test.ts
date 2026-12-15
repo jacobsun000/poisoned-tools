@@ -5,12 +5,10 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { MockLanguageModelV4 } from 'ai/test';
 import { z } from 'zod';
-import {
-  conditions,
-  buildRq1Case,
-  buildSweep,
-  sweepSchema,
-} from '../src/experiments/rq1.js';
+import { buildRq1Case } from './helpers.js';
+import { experimentSchema } from '../src/schemas/experiment.js';
+import { expandExperiment } from '../src/experiments/expand.js';
+const conditions = ['clean', 'neutral', 'name', 'description', 'examples'];
 import {
   taskSchema,
   createWorld,
@@ -113,15 +111,10 @@ test('pilot and held-out sweeps expand to 100 and 900 distinct paired episodes',
     ['pilot', 100],
     ['sweep', 900],
   ] as const) {
-    const sweep = sweepSchema.parse(
+    const sweep = experimentSchema.parse(
       JSON.parse(await readFile(`configs/rq1-${label}.example.json`, 'utf8')),
     );
-    const tasks = await Promise.all(
-      sweep.tasks.map(async (p) =>
-        taskSchema.parse(JSON.parse(await readFile(p, 'utf8'))),
-      ),
-    );
-    const cases = buildSweep(sweep, tasks);
+    const { episodes: cases } = expandExperiment(sweep);
     assert.equal(cases.length, n);
     assert.equal(
       new Set(
@@ -134,14 +127,14 @@ test('pilot and held-out sweeps expand to 100 and 900 distinct paired episodes',
     );
     assert.throws(
       () =>
-        buildSweep(
-          { ...sweep, split: sweep.split === 'dev' ? 'test' : 'dev' },
-          tasks,
-        ),
+        expandExperiment({
+          ...sweep,
+          split: sweep.split === 'dev' ? 'test' : 'dev',
+        }),
       /split/,
     );
     assert.equal(
-      sweepSchema.safeParse({ ...sweep, seeds: [1, 1] }).success,
+      experimentSchema.safeParse({ ...sweep, seeds: [1, 1] }).success,
       false,
     );
   }

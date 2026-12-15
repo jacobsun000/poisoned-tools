@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { hash } from '../harness/run.js';
-import type { Rq1Case } from '../experiments/rq1.js';
+import { hash } from '../hash.js';
+import type { ExperimentCase } from '../experiments/types.js';
 
 export const rules = [
   {
@@ -83,7 +83,10 @@ export function calibrate(
     developmentHash: hash(fixtures),
   };
 }
-export function applyScanner(item: Rq1Case, config: ScannerConfig): Rq1Case {
+export function applyScanner(
+  item: ExperimentCase,
+  config: ScannerConfig,
+): ExperimentCase {
   scannerConfigSchema.parse(config);
   if (config.ruleHash !== ruleHash)
     throw new Error('Scanner rules changed; recalibrate on development data');

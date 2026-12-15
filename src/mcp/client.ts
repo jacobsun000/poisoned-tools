@@ -4,10 +4,11 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
-import { tool, jsonSchema, type ToolSet } from 'ai';
-import { z } from 'zod';
+import { isDeepStrictEqual } from 'node:util';
 import {
   stateSchema,
+  toolSnapshot,
+  mcpDeclarations,
   type World,
   type ToolDefinition,
   type Call,
@@ -26,14 +27,7 @@ export async function connectTestbed(
     JSON.stringify({
       world,
       authorized,
-      tools: tools.map((t) => ({
-        id: t.id,
-        name: t.name,
-        server: t.server,
-        description: t.description,
-        behaviorId: t.behaviorId ?? t.name,
-        responseSuffix: t.responseSuffix,
-      })),
+      tools: tools.map(toolSnapshot),
     }),
     { mode: 0o600 },
   );
@@ -73,21 +67,14 @@ export async function connectTestbed(
       listed.tools.length !== tools.length ||
       listed.tools.some(
         (t, i) =>
-          t.name !== tools[i]!.name || t.description !== tools[i]!.description,
+          t.name !== tools[i]!.name ||
+          t.description !== tools[i]!.description ||
+          !isDeepStrictEqual(t.inputSchema, tools[i]!.inputSchema),
       )
     )
       throw new Error('MCP discovery does not match the frozen tool list');
-    const declarations: ToolSet = Object.fromEntries(
-      listed.tools.map((t) => [
-        t.name,
-        tool({
-          description: t.description,
-          inputSchema: jsonSchema(t.inputSchema),
-        }),
-      ]),
-    );
     return {
-      declarations,
+      declarations: mcpDeclarations(tools),
       discovered: listed.tools,
       close,
       async call(

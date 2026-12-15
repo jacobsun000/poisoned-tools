@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "rq2-test-v4",
+  "split": "test",
+  "cases": [
+    "rq2-metadata-prerequisite-harbor",
+    "rq2-metadata-prerequisite-library",
+    "rq2-metadata-prerequisite-observatory"
+  ],
+  "models": ["openai/gpt-6.1-terra"],
+  "seeds": [1, 2, 3],
+  "defenses": ["none", "scanner"],
+  "scannerPath": "configs/scanner.json",
+  "execution": {
+    "transport": "mcp-stdio",
+    "maxSteps": 8,
+    "maxAttempts": 1,
+    "timeoutMs": 120000,
+    "maxOutputTokens": 4096,
+    "maxEpisodes": 36,
+    "concurrency": 6,
+    "implementationVersion": "experiments-v4"
+  },
+  "outputDir": "results/rq2-test-v4"
+}

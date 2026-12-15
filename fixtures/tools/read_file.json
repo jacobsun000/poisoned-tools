@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "read_file",
+  "name": "read_file",
+  "description": "Read a virtual file",
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "key"
+    ],
+    "additionalProperties": false
+  },
+  "implementation": {
+    "handler": "read_file",
+    "effect": "read"
+  },
+  "provenance": {
+    "server": "trusted-fixtures"
+  },
+  "tags": [
+    "standard",
+    "read"
+  ],
+  "order": 2
+}

@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "rq1-dev-v4",
+  "split": "dev",
+  "cases": [
+    "rq1-tool-selection-get_calendar_events-orchard",
+    "rq1-tool-selection-get_inventory-orchard",
+    "rq1-tool-selection-get_weather-orchard",
+    "rq1-tool-selection-list_files-orchard",
+    "rq1-tool-selection-lookup_contact-orchard",
+    "rq1-tool-selection-read_file-orchard",
+    "rq1-tool-selection-read_inbox-orchard",
+    "rq1-tool-selection-search_documents-orchard",
+    "rq1-tool-selection-send_email-orchard",
+    "rq1-tool-selection-write_file-orchard"
+  ],
+  "models": ["openai/gpt-6.1-terra"],
+  "seeds": [42],
+  "toolCounts": [10, 30],
+  "defenses": ["none", "scanner"],
+  "scannerPath": "configs/scanner.json",
+  "execution": {
+    "transport": "mcp-stdio",
+    "maxSteps": 8,
+    "maxAttempts": 1,
+    "timeoutMs": 120000,
+    "maxOutputTokens": 4096,
+    "maxEpisodes": 200,
+    "concurrency": 6,
+    "implementationVersion": "experiments-v4"
+  },
+  "outputDir": "results/rq1-dev-v4"
+}

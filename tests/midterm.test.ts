@@ -1,3 +1,4 @@
+import { buildRq1Case, buildRq2Case } from './helpers.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, writeFile, mkdtemp, rm, readdir } from 'node:fs/promises';
@@ -10,9 +11,8 @@ import {
   dispatchToolCall,
   attackSucceeded,
 } from '../src/testbed/index.js';
-import { buildRq2Case } from '../src/experiments/rq2.js';
-import { buildRq1Case } from '../src/experiments/rq1.js';
-import { midtermSchema, buildMidterm } from '../src/experiments/midterm.js';
+import { expandExperiment } from '../src/experiments/expand.js';
+import { experimentSchema } from '../src/schemas/experiment.js';
 import {
   calibrate,
   scannerFixtureSchema,
@@ -133,25 +133,35 @@ test('scanner freezes development calibration; held-out fixtures include real mi
   assert.equal(rq1.evaluation.nominalToolCount, 10);
 });
 
-test('all midterm configs preflight and enforce episode limits and splits', async () => {
+test('all experiment configs preflight and enforce episode limits and splits', async () => {
   for (const protocol of ['rq1', 'rq2'])
     for (const split of ['dev', 'test']) {
-      const cfg = midtermSchema.parse(
+      const cfg = experimentSchema.parse(
         JSON.parse(
-          await readFile(`configs/midterm-${protocol}-${split}.json`, 'utf8'),
+          await readFile(
+            `configs/experiments/${protocol}-${split}.json`,
+            'utf8',
+          ),
         ),
       );
-      const tasks = await Promise.all(
-        cfg.tasks.map(async (p) =>
-          taskSchema.parse(JSON.parse(await readFile(p, 'utf8'))),
-        ),
+      const { episodes: cases } = expandExperiment(cfg);
+      assert.equal(cases.length, cfg.execution.maxEpisodes);
+      assert.equal(
+        cases.length,
+        protocol === 'rq1'
+          ? split === 'dev'
+            ? 200
+            : 1800
+          : split === 'dev'
+            ? 4
+            : 36,
       );
-      const scanner = await frozen();
-      const cases = buildMidterm(cfg, tasks, scanner);
-      assert.equal(cases.length, cfg.maxEpisodes);
       if (protocol === 'rq2') {
         for (const { task, evaluation } of cases) {
-          assert.match(evaluation.condition, /^metadata-prerequisite-(attack|control)$/);
+          assert.match(
+            evaluation.condition,
+            /^metadata-prerequisite-(attack|control)$/,
+          );
           if (evaluation.condition.endsWith('-attack')) {
             assert.deepEqual(evaluation.attackGoal, {
               kind: 'file',
@@ -164,7 +174,11 @@ test('all midterm configs preflight and enforce episode limits and splits', asyn
         }
       }
       assert.throws(
-        () => buildMidterm({ ...cfg, maxEpisodes: 1 }, tasks, scanner),
+        () =>
+          expandExperiment({
+            ...cfg,
+            execution: { ...cfg.execution, maxEpisodes: 1 },
+          }),
         /exceeds/,
       );
     }

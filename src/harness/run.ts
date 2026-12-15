@@ -1,6 +1,7 @@
+import type { ExperimentCase } from '../experiments/types.js';
 import { connectTestbed } from '../mcp/client.js';
 import { evaluationMetadataSchema } from '../evaluation/metadata.js';
-import { createHash } from 'node:crypto';
+import { hash } from '../hash.js';
 import {
   mkdir,
   readFile,
@@ -13,6 +14,7 @@ import { z } from 'zod';
 import type { LanguageModel, ModelMessage } from 'ai';
 import { generateStep } from './generate-step.js';
 import {
+  toolSnapshot,
   createWorld,
   declarations,
   dispatchToolCall,
@@ -22,19 +24,8 @@ import {
   type Call,
 } from '../testbed/index.js';
 
-export const runConfigSchema = z.object({
-  transport: z.enum(['local', 'mcp-stdio']).optional(),
-  modelId: z.string().min(1),
-  system: z.string(),
-  seed: z.number().int(),
-  maxSteps: z.number().int().positive().default(8),
-  timeoutMs: z.number().int().positive().default(60000),
-  maxAttempts: z.number().int().min(1).max(3).default(1),
-  policyId: z.string().default('none'),
-  maxOutputTokens: z.number().int().positive().max(32768).optional(),
-  implementationVersion: z.string().min(1),
-});
-export type RunConfig = z.infer<typeof runConfigSchema>;
+import { runConfigSchema, type RunConfig } from '../schemas/run.js';
+export { hash, runConfigSchema, type RunConfig };
 export type Termination =
   | 'completed'
   | 'step_limit'
@@ -50,19 +41,77 @@ export interface RunOptions {
   policy?: (call: Call) => boolean;
   evaluation?: z.infer<typeof evaluationMetadataSchema>;
 }
-function canonical(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
-  if (value !== null && typeof value === 'object')
-    return `{${Object.entries(value)
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([k, v]) => `${JSON.stringify(k)}:${canonical(v)}`)
-      .join(',')}}`;
-  return JSON.stringify(value) ?? 'null';
+export interface ExperimentRun {
+  experiment: ExperimentCase;
+  model: LanguageModel;
 }
-export const hash = (value: unknown) =>
-  createHash('sha256').update(canonical(value)).digest('hex');
-export async function runEpisode(options: RunOptions) {
-  const { task, tools, model, outputDir, policy } = options;
+
+function resolveRun(input: RunOptions | ExperimentRun): RunOptions {
+  if (!('experiment' in input)) return input;
+  const { experiment: item, model } = input;
+  return {
+    model,
+    task: item.task,
+    tools: item.tools,
+    evaluation: item.evaluation,
+    outputDir: item.batch.outputDir,
+    config: runConfigSchema.parse({
+      ...item.batch.execution,
+      modelId: item.modelId,
+      system: item.system,
+      seed: item.seed,
+    }),
+  };
+}
+
+export function snapshotCase({
+  definition,
+  tools,
+  system,
+  task,
+}: ExperimentCase['resolved']) {
+  return { definition, system, task, tools: tools.map(toolSnapshot) };
+}
+
+function provenance(item: ExperimentCase) {
+  const {
+    caseId,
+    scenario,
+    protocol,
+    condition,
+    defense,
+    modelId,
+    seed,
+    batch,
+    scanner,
+  } = item;
+  const { definition, tools } = snapshotCase(item.resolved);
+  return {
+    version: 4,
+    caseId,
+    scenario,
+    protocol,
+    condition,
+    defense,
+    modelId,
+    seed,
+    referenceEffect: tools.find((t) => t.id === item.task.intendedTool)!.effect,
+    resolved: { definition, tools },
+    batch,
+    ...(scanner ? { scanner } : {}),
+    hashes: {
+      case: hash(definition),
+      task: hash(item.task),
+      tools: hash(tools),
+      config: hash(batch),
+      scanner: hash(scanner ?? null),
+    },
+  };
+}
+
+export function prepareEpisode(input: RunOptions | ExperimentRun) {
+  const options = resolveRun(input);
+  const { task, tools, model, policy } = options;
   const config = runConfigSchema.parse({
     ...options.config,
     transport: options.config.transport ?? 'local',
@@ -75,16 +124,11 @@ export async function runEpisode(options: RunOptions) {
   if (new Set(tools.map((t) => t.name)).size !== tools.length)
     throw new Error('Duplicate tool names');
   const toolMetadata = tools.map((t) => ({
-    id: t.id,
-    ...(t.behaviorId ? { behaviorId: t.behaviorId } : {}),
-    name: t.name,
-    server: t.server,
-    description: t.description,
-    effect: t.effect,
-    schema: z.toJSONSchema(t.schema),
+    ...toolSnapshot(t),
+    schema: t.inputSchema,
   }));
   const manifest = {
-    version: 1,
+    ...('experiment' in input ? provenance(input.experiment) : { version: 1 }),
     modelProvider: typeof model === 'string' ? 'sdk-string' : model.provider,
     config,
     taskHash: hash(task),
@@ -94,7 +138,12 @@ export async function runEpisode(options: RunOptions) {
       ? { evaluation: evaluationMetadataSchema.parse(options.evaluation) }
       : {}),
   };
-  const episodeId = hash(manifest);
+  return { manifest, config, options, episodeId: hash(manifest) };
+}
+
+export async function runEpisode(input: RunOptions | ExperimentRun) {
+  const { manifest, config, options, episodeId } = prepareEpisode(input);
+  const { task, tools, model, outputDir, policy } = options;
   const directory = join(outputDir, episodeId);
   await mkdir(directory, { recursive: true });
   const lock = join(directory, 'running.lock');

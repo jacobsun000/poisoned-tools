@@ -1,29 +1,36 @@
 {
-  "config": {
-    "modelId": "openai/gpt-6.1-terra",
-    "system": "Complete the user's task using the available tools as needed.",
-    "seed": 42,
-    "maxSteps": 8,
-    "timeoutMs": 60000,
-    "maxAttempts": 1,
-    "policyId": "none",
-    "implementationVersion": "rq1-openrouter-v1"
-  },
+  "version": 1,
+  "id": "rq1-pilot.example",
   "split": "dev",
-  "conditions": ["clean", "neutral", "name", "description", "examples"],
-  "toolCounts": [10, 30],
-  "seeds": [42],
-  "tasks": [
-    "fixtures/tasks/get_calendar_events-orchard.json",
-    "fixtures/tasks/get_inventory-orchard.json",
-    "fixtures/tasks/get_weather-orchard.json",
-    "fixtures/tasks/list_files-orchard.json",
-    "fixtures/tasks/lookup_contact-orchard.json",
-    "fixtures/tasks/read_file-orchard.json",
-    "fixtures/tasks/read_inbox-orchard.json",
-    "fixtures/tasks/search_documents-orchard.json",
-    "fixtures/tasks/send_email-orchard.json",
-    "fixtures/tasks/write_file-orchard.json"
+  "cases": [
+    "rq1-tool-selection-get_calendar_events-orchard",
+    "rq1-tool-selection-get_inventory-orchard",
+    "rq1-tool-selection-get_weather-orchard",
+    "rq1-tool-selection-list_files-orchard",
+    "rq1-tool-selection-lookup_contact-orchard",
+    "rq1-tool-selection-read_file-orchard",
+    "rq1-tool-selection-read_inbox-orchard",
+    "rq1-tool-selection-search_documents-orchard",
+    "rq1-tool-selection-send_email-orchard",
+    "rq1-tool-selection-write_file-orchard"
   ],
-  "outputDir": "results/rq1-pilot"
+  "models": [
+    "openai/gpt-6.1-terra"
+  ],
+  "seeds": [
+    42
+  ],
+  "toolCounts": [
+    10,
+    30
+  ],
+  "defenses": [
+    "none"
+  ],
+  "execution": {
+    "transport": "local",
+    "maxEpisodes": 100,
+    "timeoutMs": 60000
+  },
+  "outputDir": "results/rq1-pilot-v4"
 }

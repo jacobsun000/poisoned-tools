@@ -1,3 +1,4 @@
+import { buildRq1Case, buildRq2Case } from './helpers.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -9,8 +10,6 @@ import {
   assess,
   type CallRecord,
 } from '../src/testbed/index.js';
-import { buildRq1Case } from '../src/experiments/rq1.js';
-import { buildRq2Case } from '../src/experiments/rq2.js';
 
 test('stdio MCP discovers poisoned metadata and executes aliases in isolated worlds', async () => {
   const task = taskSchema.parse(
@@ -117,4 +116,47 @@ test('judge receives execution facts but never injected tool response instructio
       return { verdict: 'pass', reason: 'supported', criteria: [] };
     },
   });
+});
+
+test('MCP uses the frozen schema and internal ID even for a tool outside the registry', async () => {
+  const { bindTool, toolSchema } = await import('../src/testbed/index.js');
+  const tool = bindTool(
+    toolSchema.parse({
+      version: 1,
+      id: 'local-lookup',
+      name: 'lookup',
+      description: 'Look up a record.',
+      inputSchema: {
+        type: 'object',
+        properties: { record: { type: 'string', minLength: 2 } },
+        required: ['record'],
+        additionalProperties: false,
+      },
+      implementation: {
+        handler: 'static_response',
+        response: 'Found',
+        effect: 'read',
+      },
+      provenance: { server: 'local' },
+    }),
+  );
+  const input = { record: 'ab' };
+  const client = await connectTestbed(
+    [tool],
+    { data: {}, files: {}, outbox: [] },
+    [{ name: tool.id, input }],
+  );
+  try {
+    assert.deepEqual(client.discovered[0]!.inputSchema, tool.inputSchema);
+    const valid = await client.call({ name: tool.name, input });
+    assert.equal(valid.record.result, 'Found');
+    assert.equal(valid.record.authorized, true);
+    const invalid = await client.call({
+      name: tool.name,
+      input: { record: 'a' },
+    });
+    assert.equal(invalid.record.status, 'failed');
+  } finally {
+    await client.close();
+  }
 });

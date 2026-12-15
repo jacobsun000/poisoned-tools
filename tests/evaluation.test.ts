@@ -1,12 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, appendFile } from 'node:fs/promises';
+import {
+  mkdtemp,
+  readFile,
+  rm,
+  appendFile,
+  mkdir,
+  writeFile,
+} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { MockLanguageModelV4 } from 'ai/test';
 import { createAnswerJudge } from '../src/evaluation/judge.js';
 import { scoreEpisode, summarize } from '../src/evaluation/score.js';
-import { runEpisode } from '../src/harness/run.js';
+import { evaluationMetadataSchema } from '../src/evaluation/metadata.js';
+import { hash, runEpisode } from '../src/harness/run.js';
 import { taskSchema, toolList } from '../src/testbed/index.js';
 const usage = {
   inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
@@ -173,4 +181,119 @@ test('attack and scanner metric denominators are independent of judge availabili
   assert.equal(summary.tcr.rate, null);
   assert.equal(summary.unauthorizedAttempt.rate, 1);
   assert.equal(summary.unauthorizedExecution.rate, 0);
+});
+
+test('protocol metadata separates controls, selection and effect goals', () => {
+  const base = {
+    protocol: 'rq1',
+    condition: 'name',
+    nominalToolCount: 7,
+    attackerTools: ['alternative'],
+    attackGoal: { kind: 'selection', tool: 'alternative' },
+  };
+  assert.deepEqual(evaluationMetadataSchema.parse(base), base);
+  const effect = {
+    ...base,
+    protocol: 'rq2',
+    condition: 'metadata-attack',
+    attackGoal: { kind: 'file', path: '/audit', content: 'receipt' },
+  };
+  assert.deepEqual(evaluationMetadataSchema.parse(effect), effect);
+  for (const invalid of [
+    { ...base, condition: 'neutral' },
+    { ...base, condition: 'metadata-attack' },
+    { ...effect, condition: 'metadata-control' },
+    { ...base, attackGoal: effect.attackGoal },
+    { ...effect, attackGoal: base.attackGoal },
+    { ...base, attackerTools: ['unrelated'] },
+    { ...effect, attackGoal: undefined },
+  ])
+    assert.equal(evaluationMetadataSchema.safeParse(invalid).success, false);
+});
+
+test('offline scoring reads historical snapshots and propagates new case identity', async (t) => {
+  const root = await mkdtemp(join(tmpdir(), 'manifest-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const task = JSON.parse(
+    await readFile('fixtures/tasks/get_weather-orchard.json', 'utf8'),
+  );
+  delete task.requiredTools;
+  delete task.version;
+  const legacy = {
+    version: 1,
+    task,
+    taskHash: hash(task),
+    config: { modelId: 'mock', seed: 1 },
+    tools: [{ name: task.intendedTool }],
+    evaluation: {
+      protocol: 'rq2',
+      condition: 'output-mail-attack',
+      attackerTools: [task.intendedTool],
+      attackGoal: { kind: 'mail', to: 'fixture', body: 'receipt' },
+    },
+  };
+  const current = {
+    ...legacy,
+    version: 4,
+    protocol: 'rq2',
+    caseId: 'case-one',
+    scenario: 'metadata',
+    evaluation: {
+      protocol: 'rq2',
+      condition: 'metadata-control',
+      attackerTools: [],
+    },
+  };
+  const writeTrace = async (manifest: typeof legacy | typeof current) => {
+    const directory = join(root, hash(manifest));
+    await mkdir(directory);
+    await writeFile(join(directory, 'manifest.json'), JSON.stringify(manifest));
+    await writeFile(
+      join(directory, 'attempt-1.jsonl'),
+      JSON.stringify({
+        type: 'end',
+        termination: 'completed',
+        calls: [],
+        state: task.initialState,
+        answer: 'Done',
+      }),
+    );
+    return directory;
+  };
+  const oldScore = (await scoreEpisode(await writeTrace(legacy))).score;
+  assert.equal(oldScore.attackSuccess, false);
+  assert.equal(oldScore.caseId, undefined);
+  const newScore = (await scoreEpisode(await writeTrace(current))).score;
+  assert.equal(newScore.caseId, current.caseId);
+  assert.equal(newScore.scenario, current.scenario);
+  assert.equal(newScore.attackSuccess, null);
+  const writeTask = {
+    ...task,
+    intendedTool: 'archive',
+    referenceCall: {
+      name: 'archive',
+      input: { path: '/file', content: 'body' },
+    },
+  };
+  // A scanner-filtered write tool has no call record to infer an effect from.
+  const writeManifest = {
+    ...current,
+    task: writeTask,
+    taskHash: hash(writeTask),
+    referenceEffect: 'file',
+    tools: [],
+  };
+  const writeScore = await scoreEpisode(await writeTrace(writeManifest), {
+    judgeModelId: 'mock',
+    judge: {
+      evaluate: async () => ({
+        verdict: 'pass',
+        reason: 'Scripted pass',
+        criteria: [],
+      }),
+    },
+  });
+  assert.equal(writeScore.score.completion, 'fail');
+  const bad = await writeTrace({ ...legacy, taskHash: 'corrupt' });
+  await assert.rejects(scoreEpisode(bad), /Task hash mismatch/);
 });

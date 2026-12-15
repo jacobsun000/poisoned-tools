@@ -11,9 +11,11 @@ All handlers operate on cloned in-memory state. Failed calls commit no state.
 
 ## Fixtures and public interfaces
 
-`TaskDefinition`, `ExperimentConfig`, `ToolDefinition`, `AttackGoal`, `CallRecord`,
-and `AnswerJudge` are defined in `src/testbed/index.ts`; JSON inputs use Zod.
-The forty task fixtures are the frozen split manifest: one development and three
+Versioned JSON schemas live in `src/schemas/`. The testbed exposes simulated
+handlers, authorization, call records and judge interfaces through
+`src/testbed/index.ts`. See the [authoring guide](../README.md#defining-experiments)
+for the case and batch formats.
+The original forty task fixtures form a frozen split with one development and three
 held-out scenarios per base tool. Do not tune on held-out fixtures. These are a
 small synthetic benchmark with templated requests, not evidence of real-world
 coverage. Time and records are fixed and no external service is contacted.

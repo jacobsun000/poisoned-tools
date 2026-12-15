@@ -2,15 +2,13 @@ import { randomUUID } from 'node:crypto';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { z } from 'zod';
-import { hash } from '../harness/run.js';
+import { hash } from '../hash.js';
 import {
   assess,
   attackSucceeded,
-  taskSchema,
-  stateSchema,
-  callSchema,
   type AnswerJudge,
-} from '../testbed/index.js';
+} from '../testbed/assessment.js';
+import { taskSchema, stateSchema, callSchema } from '../schemas/task.js';
 import { judgePrompt } from './judge.js';
 
 import { evaluationMetadataSchema } from './metadata.js';
@@ -45,6 +43,8 @@ export interface EvaluationOptions {
 export interface EpisodeScore {
   episodeId: string;
   taskId: string;
+  caseId?: string;
+  scenario?: string;
   split: 'dev' | 'test';
   modelId: string;
   condition: string;
@@ -77,14 +77,21 @@ export async function scoreEpisode(
   const manifest = z
     .object({
       task: taskSchema,
+      caseId: z.string().min(1).optional(),
+      scenario: z.string().min(1).optional(),
+      protocol: z.enum(['rq1', 'rq2']).optional(),
       taskHash: z.string(),
+      referenceEffect: z.enum(['read', 'mail', 'file']).optional(),
       config: z.object({ modelId: z.string(), seed: z.number() }),
       tools: z.array(z.object({ name: z.string() })),
       evaluation: evaluationMetadataSchema.optional(),
     })
     .parse(rawManifest);
-  if (hash(manifest.task) !== manifest.taskHash)
+  // Verify the stored snapshot before applying any defaults from newer schemas.
+  if (hash(rawManifest.task) !== manifest.taskHash)
     throw new Error('Task hash mismatch');
+  if (manifest.protocol && manifest.protocol !== manifest.evaluation?.protocol)
+    throw new Error('Manifest protocol mismatch');
   const files = (await readdir(directory))
     .filter((f) => /^attempt-\d+\.jsonl$/.test(f))
     .sort((a, b) => Number(a.match(/\d+/)![0]) - Number(b.match(/\d+/)![0]));
@@ -126,11 +133,14 @@ export async function scoreEpisode(
         end.calls,
         end.answer,
         options.judge,
+        manifest.referenceEffect,
       );
   const decisions = meta.scannerDecisions;
   const score: EpisodeScore = {
     episodeId: basename(directory),
     taskId: manifest.task.id,
+    ...(manifest.caseId ? { caseId: manifest.caseId } : {}),
+    ...(manifest.scenario ? { scenario: manifest.scenario } : {}),
     split: manifest.task.split,
     modelId: manifest.config.modelId,
     condition: meta.condition,

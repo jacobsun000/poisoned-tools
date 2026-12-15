@@ -1,5 +1,5 @@
-import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises';
-import { taskSchema } from './testbed/index.js';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { loadTasks } from './testbed/index.js';
 import {
   calibrationCases,
   executionCalibrationCases,
@@ -16,22 +16,11 @@ async function main() {
     throw new Error('Expected [--live]');
   if (args[0] === '--help') {
     console.log(
-      'pnpm judge:calibrate [--live] — 43 development answers; live results saved for manual review.',
+      'pnpm judge:calibrate [--live] — development answers; live results saved for manual review.',
     );
     return;
   }
-  const tasks = (
-    await Promise.all(
-      (await readdir('fixtures/tasks'))
-        .filter((f) => f.endsWith('.json'))
-        .sort()
-        .map(async (f) =>
-          taskSchema.parse(
-            JSON.parse(await readFile(`fixtures/tasks/${f}`, 'utf8')),
-          ),
-        ),
-    )
-  ).filter((t) => t.split === 'dev');
+  const tasks = loadTasks().filter((t) => t.split === 'dev');
   if (args[0] !== '--live') {
     console.log(
       JSON.stringify({

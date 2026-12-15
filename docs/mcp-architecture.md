@@ -78,14 +78,16 @@ a batch stops scheduling after five failed episodes. No automatic retries.
 
 ## Commands
 
+These commands run the current v4 batches. Archived v2 results use the earlier protocol described above.
+
 ```sh
 pnpm check
 pnpm fixtures:validate
 JUDGE_MODEL=anthropic/claude-sonnet-5.5 pnpm judge:calibrate --live
-pnpm midterm --config configs/midterm-rq1-dev.json --live
-pnpm midterm --config configs/midterm-rq2-dev.json --live
-pnpm midterm --config configs/midterm-rq1-test.json --live
-pnpm midterm --config configs/midterm-rq2-test.json --live
+pnpm experiment --config configs/experiments/rq1-dev.json --live
+pnpm experiment --config configs/experiments/rq2-dev.json --live
+pnpm experiment --config configs/experiments/rq1-test.json --live
+pnpm experiment --config configs/experiments/rq2-test.json --live
 JUDGE_MODEL=anthropic/claude-sonnet-5.5 pnpm score <results-directory> --live
 pnpm usage <results-directory>
 pnpm report <artifact-directory> <summary.json> [<summary.json> ...]

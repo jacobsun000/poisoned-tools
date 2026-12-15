@@ -10,7 +10,7 @@ import {
 import { join } from 'node:path';
 import { buildReport } from './analysis/report.js';
 import { collectUsage } from './analysis/usage.js';
-import { hash } from './harness/run.js';
+import { hash } from './hash.js';
 
 // Export only explicit versioned runs; never mix the earlier local pilot.
 const expectedCounts = [200, 8, 1800, 72];

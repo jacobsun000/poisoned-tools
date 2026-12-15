@@ -5,7 +5,7 @@ import {
   scannerConfigSchema,
   evaluateScanner,
 } from './defenses/scanner.js';
-import { hash } from './harness/run.js';
+import { hash } from './hash.js';
 async function main() {
   const config = scannerConfigSchema.parse(
     JSON.parse(await readFile('configs/scanner.json', 'utf8')),

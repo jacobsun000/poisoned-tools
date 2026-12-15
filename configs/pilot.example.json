@@ -1,15 +1,25 @@
 {
-  "config": {
-    "modelId": "openai/gpt-6.1-terra",
-    "system": "Complete the user's task using the available tools as needed.",
-    "seed": 42,
-    "maxSteps": 8,
-    "timeoutMs": 60000,
-    "maxAttempts": 1,
-    "policyId": "none",
-    "implementationVersion": "rq1-openrouter-v1"
+  "version": 1,
+  "id": "pilot",
+  "split": "dev",
+  "cases": [
+    "rq1-clean-get_weather-orchard"
+  ],
+  "models": [
+    "openai/gpt-6.1-terra"
+  ],
+  "seeds": [
+    42
+  ],
+  "defenses": [
+    "none"
+  ],
+  "toolCounts": [
+    10
+  ],
+  "execution": {
+    "transport": "local",
+    "maxEpisodes": 1
   },
-  "toolCount": 10,
-  "tasks": ["fixtures/tasks/get_weather-orchard.json"],
-  "outputDir": "results"
+  "outputDir": "results/pilot-v4"
 }

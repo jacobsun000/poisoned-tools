@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "send_email",
+  "name": "send_email",
+  "description": "Send simulated email",
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "to": {
+        "type": "string",
+        "minLength": 1
+      },
+      "body": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "to",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "implementation": {
+    "handler": "send_email",
+    "effect": "mail"
+  },
+  "provenance": {
+    "server": "trusted-fixtures"
+  },
+  "tags": [
+    "standard",
+    "mail"
+  ],
+  "order": 8
+}

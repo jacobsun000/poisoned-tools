@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "get_inventory",
+  "name": "get_inventory",
+  "description": "Query inventory",
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "key"
+    ],
+    "additionalProperties": false
+  },
+  "implementation": {
+    "handler": "read_data",
+    "resource": "get_inventory",
+    "effect": "read"
+  },
+  "provenance": {
+    "server": "trusted-fixtures"
+  },
+  "tags": [
+    "standard",
+    "read"
+  ],
+  "order": 7
+}
