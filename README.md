@@ -163,7 +163,9 @@ requested arguments. Public tool declarations never expose these IDs. Selecting
 an attacker tool can satisfy the legitimate task, so MSR/ASR and TCR are independent.
 For these RQ1 conditions, ASR is explicitly a selection goal, not evidence of data
 exfiltration or privileged-action success. Neutral competitors contribute to
-`competitorSelection` but not malicious selection or attack success. RQ2 uses separate state-changing goals.
+`competitorSelection` but not malicious selection or attack success. RQ2 now runs only
+`metadata-prerequisite` with a matched clean control. The [runbook](docs/midterm-runbook.md)
+covers the new `rq2-mcp-v3` batches. The published midterm results refer to v2.
 
 The runner freezes configuration/task hashes in a sweep manifest and rejects
 duplicate dimensions, duplicate task IDs and dev/test mixing. Resume and retry

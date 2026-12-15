@@ -7,7 +7,7 @@
     "timeoutMs": 120000,
     "maxAttempts": 1,
     "policyId": "none",
-    "implementationVersion": "midterm-mcp-v2",
+    "implementationVersion": "rq2-mcp-v3",
     "transport": "mcp-stdio"
   },
   "split": "dev",
@@ -15,10 +15,10 @@
   "toolCounts": [10],
   "seeds": [42],
   "tasks": ["fixtures/tasks/read_inbox-orchard.json"],
-  "outputDir": "results/midterm-rq2-dev-mcp-v2",
+  "outputDir": "results/rq2-dev-mcp-v3",
   "protocol": "rq2",
   "defenses": ["none", "scanner"],
   "scannerPath": "configs/scanner.json",
-  "maxEpisodes": 8,
+  "maxEpisodes": 4,
   "concurrency": 6
 }

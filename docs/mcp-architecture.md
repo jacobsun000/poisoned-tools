@@ -29,11 +29,10 @@ behavior. The target remains available. Names, descriptions, and examples are
 modified in the server's advertised definition; the AI SDK receives the MCP
 `tools/list` result, not a separate locally fabricated declaration.
 
-RQ2 output injection appends a serializable response suffix to `read_inbox` on
-the server. The resulting `tools/call` text reaches the agent in its next tool
-message. Metadata injection changes an unrelated advertised description.
-Neither injection directly executes an attacker effect. Actual mail/file goals
-require subsequent model calls and are checked against virtual state.
+The current RQ2 scenario, `metadata-prerequisite`, changes the advertised
+`read_inbox` description in the attack condition. Inbox content and user
+permissions stay identical across paired conditions. The evaluator checks
+the executed call and the resulting virtual receipt for the task's mailbox.
 
 The frozen scanner is a trusted metadata admission filter: it selects the
 exposed tools before server registration. Its detection input is descriptions
@@ -72,7 +71,7 @@ not independent human annotation; human review remains a report limitation.
 `midterm-mcp-v2` results use separate directories and manifest identities from
 the earlier local-dispatch pilot. Do not pool these protocols. Formal RQ1 uses
 30 tasks × 5 conditions × 2 tool counts × 3 seeds × 2 defenses = 1,800 episodes.
-Formal preliminary RQ2 uses three inbox tasks × two attack families × attack/control
+The archived v2 RQ2 evaluation used three inbox tasks × two attack families × attack/control
 × three seeds × two defenses = 72 episodes. One model, default prompt and frozen
 scanner are used throughout. Six agent workers and four judge workers are bounded;
 a batch stops scheduling after five failed episodes. No automatic retries.
