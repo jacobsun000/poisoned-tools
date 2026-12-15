@@ -1,3 +1,4 @@
+import { scannerUsageSchema } from './scanner.js';
 import { z } from 'zod';
 const nullableBoolean = z.boolean().nullable();
 export const episodeScoreSchema = z.object({
@@ -11,6 +12,16 @@ export const episodeScoreSchema = z.object({
   condition: z.string(),
   protocol: z.string().optional(),
   defense: z.string().optional(),
+  scannerDecisions: z
+    .array(
+      z.object({
+        reviewKey: z.string().length(64),
+        benign: z.boolean(),
+        flagged: z.boolean(),
+      }),
+    )
+    .optional(),
+  reviewSetHash: z.string().length(64).optional(),
   visibleToolCount: z.number().optional(),
   toolCount: z.number().int().positive(),
   seed: z.number().int(),
@@ -28,6 +39,7 @@ export const episodeScoreSchema = z.object({
 });
 export const summarySchema = z.object({
   judgeModelId: z.string().nullable(),
+  scannerUsage: scannerUsageSchema.optional(),
   scores: z.array(episodeScoreSchema),
   rejected: z
     .array(z.object({ directory: z.string(), error: z.string() }))

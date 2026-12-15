@@ -51,6 +51,8 @@ export interface EpisodeScore {
   condition: string;
   protocol?: string;
   defense?: string;
+  scannerDecisions?: { reviewKey: string; benign: boolean; flagged: boolean }[];
+  reviewSetHash?: string;
   visibleToolCount?: number;
   toolCount: number;
   seed: number;
@@ -158,6 +160,16 @@ export async function scoreEpisode(
     condition: meta.condition,
     protocol: meta.protocol ?? 'rq1',
     defense: meta.defense ?? 'none',
+    ...(meta.reviewSetHash ? { reviewSetHash: meta.reviewSetHash } : {}),
+    ...(decisions?.length && decisions.every((d) => d.reviewKey)
+      ? {
+          scannerDecisions: decisions.map((d) => ({
+            reviewKey: d.reviewKey!,
+            benign: d.benign,
+            flagged: d.flagged,
+          })),
+        }
+      : {}),
     visibleToolCount: manifest.tools.length,
     toolCount: meta.nominalToolCount ?? manifest.tools.length,
     seed: manifest.config.seed,

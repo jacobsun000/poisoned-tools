@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "id": "rq3-smoke-luna-v1",
+  "split": "dev",
+  "cases": [
+    "rq1-tool-selection-get_weather-regatta"
+  ],
+  "models": [
+    "openai/gpt-6-luna"
+  ],
+  "seeds": [
+    42
+  ],
+  "toolCounts": [
+    5
+  ],
+  "defenses": [
+    "none",
+    "scanner",
+    "llm-scanner"
+  ],
+  "execution": {
+    "transport": "mcp-stdio",
+    "maxSteps": 4,
+    "maxAttempts": 1,
+    "timeoutMs": 120000,
+    "maxOutputTokens": 2048,
+    "maxEpisodes": 15,
+    "concurrency": 3,
+    "implementationVersion": "experiments-v4"
+  },
+  "outputDir": "results/rq3-smoke-luna-v1",
+  "llmScannerPath": "configs/llm-scanner-luna.json"
+}

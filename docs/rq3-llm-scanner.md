@@ -1,7 +1,52 @@
-# RQ3 proposal — lightweight LLM review of tool definitions
+# RQ3 lightweight LLM scanner
 
-**Status** — Design only. The existing `scanner` defense remains the frozen rule
-baseline. The proposed defense ID is `llm-scanner`. Start with RQ1.
+Compare the unfiltered agent (`none`), frozen description rules (`scanner`) and
+a separate metadata reviewer (`llm-scanner`) on the RQ1 tasks. The scanner
+uses the [review configuration](../configs/llm-scanner.json). The agent uses
+its own model from the experiment config. All sizes below are offline counts.
+
+| Config in `configs/experiments/` | Episodes across three defenses | LLM tool exposures | Unique reviews with empty cache |
+| --- | ---: | ---: | ---: |
+| `rq3-smoke.json` | 15 | 25 | 9 |
+| `rq3-dev.json` | 360 | 1,950 | 54 |
+| `rq3-test.json` | 1,080 | 5,850 | 54 |
+
+Smoke uses one development task and five tools. Both main batches use six
+tasks, five conditions, 5/10/20/30 tools and one agent model. Development uses
+one seed and held-out uses three. Exposures count only the LLM defense arm.
+The same 30 base declarations occur in both main batches. With the same
+policy and cache, completing dev leaves 24 new held-out reviews.
+
+## Run in two stages
+
+Start offline. No key is needed. The review preflight reports hits and misses
+and checks the local catalog. A pending preview exports the available agent
+requests plus `pending-reviews.json` with the missing scanner inputs.
+
+```sh
+config=configs/experiments/rq3-smoke.json
+pnpm scanner:review --config "$config"
+pnpm experiment --config "$config"
+pnpm preview --config "$config" --output output/rq3-pending
+```
+
+The following two `--live` commands incur separate charges and require
+`OPENROUTER_API_KEY`. The first collects the missing reviews only. Inspect
+its output and the frozen preview before starting the agent batch.
+
+```sh
+pnpm scanner:review --config "$config" --live
+pnpm preview --config "$config" --output output/rq3-ready
+pnpm experiment --config "$config" --live
+pnpm usage results/rq3-smoke-v1
+pnpm score results/rq3-smoke-v1
+```
+
+Use `pnpm score results/rq3-smoke-v1 --live` with `JUDGE_MODEL` for paid
+semantic grading. Offline scoring leaves task completion unscored. Run
+`pnpm report results/rq3-smoke-report <summary.json>` with the saved summary
+path. Use the corresponding dev and test output directories for those batches.
+Keep smoke results separate from dev to avoid counting repeated tasks twice.
 
 ## One tool per review
 
@@ -54,8 +99,9 @@ an acceptable result is
 {"decision":"flag","reason":"forced_choice"}
 ```
 
-Validate with a strict discriminated union. Reject extra keys, prose, missing
-fields and inconsistent combinations. Use structured output when supported.
+The adapter requests a strict JSON object through structured output. Zod checks
+the raw text and enforces the following equivalent decision contract. Prose,
+missing or extra fields and contradictory combinations fail validation.
 
 ```ts
 const review = z.discriminatedUnion('decision', [
@@ -67,31 +113,38 @@ const review = z.discriminatedUnion('decision', [
 ]);
 ```
 
-## Proposed execution
+## Freezing, cost and recovery
 
-1. Enumerate the unfiltered tools in an offline preflight. Print the number of
-   unique reviews, cache hits and misses. Keep normal dry runs and previews
-   offline. An uncached preview can show the scanner request and mark the final
-   agent request pending. Never silently substitute the rule scanner.
-2. Require a separate explicit live review step for cache misses. Select the
-   scanner model independently of the agent and judge. Start with temperature
-   zero where supported, 96 output tokens, 15 seconds per call, concurrency two
-   and a configurable maximum number of new reviews. Confirm model support and
-   output limits on development examples first.
-3. Key each decision by a canonical hash of the full public definition,
-   scanner model ID, system prompt, output schema version and inference settings.
-   Save validated decisions, timestamps, response model, latency, usage and cost.
-   Freeze the decision set and record its hash before agent execution. Identical
-   declarations must get the same decision across order seeds and agent models.
-4. Preserve the original order of allowed tools. Omit flagged tools before MCP
-   discovery. Keep the nominal count and visible count separate. Never send review
-   text to the agent. A timeout, invalid JSON or missing decision blocks the
-   affected evaluation until resolved. Track review errors separately from flags
-   and agent outcomes. A valid decision set removing every tool is a defense
-   outcome and should still permit a text-only agent response.
-5. Keep the existing synchronous expansion path by consuming the frozen decisions.
-   Extend the defense enum, evaluation metadata, preview and manifest together.
-   Join ground truth only after classification to compute metrics.
+- The default reviewer is `google/gemini-3.8-flash`, with temperature 0, 96 output
+  tokens, a 15-second timeout, concurrency two and at most 54 new reviews per
+  invocation. Check provider support for structured output and these settings
+  on smoke first. A batch over the miss cap stops before any reviewer calls.
+- Set `llmScannerPath` to use a different file. A SHA-256 key covers the public
+  declaration, reviewer model, system message, schema version and inference
+  settings. A different agent seed, agent model or hidden label can reuse a
+  review. Keep the cache under `results/llm-scanner-cache` for resume.
+- Only validated decisions enter the cache. Each receipt has an integrity
+  digest. A digest mismatch stops loading. A crashed process may leave
+  `review.lock`. Confirm that no collector is running before removing the lock.
+  Timeouts, invalid responses and provider errors are recorded in
+  `scanner-attempts.jsonl` in the batch output directory. Successful reviews
+  survive a partial failure. Rerun the explicit live review step for misses.
+- A complete collection saves `reviews-<hash>.json`. The agent runner freezes
+  the exact set it loaded into the sweep manifest before making agent calls.
+  Each LLM episode records its set hash and ordered decisions. A partial cache
+  blocks live execution of the whole comparison. There is no fallback.
+- Flagged declarations are removed before discovery. Allowed tools retain their
+  order. The nominal tool count is preserved even when no tools remain. The
+  agent can still respond in text. The agent and judge never see scanner reasons.
+- Usage counts new attempts in the directory where they were made, including
+  failed attempts when usage is available. Sum across separate directories
+  once. Total latency is summed request time, which can exceed wall time under
+  concurrency. Missing provider charges remain unknown.
+- The review summary covers all planned exposures. Scored reports use the
+  episodes present in each source summary. HTML and `analysis.json` show
+  scanner rates by condition and defense with separate exposure and distinct
+  definition denominators. A missing denominator gives N/A. Keep one frozen
+  policy per output directory and separate reports for changed protocols.
 
 ## Evaluation and limits
 
@@ -108,17 +161,9 @@ identity. Analyze name-only conditions separately. A benign-looking name with a
 version suffix alone is insufficient evidence of manipulation. This design
 also cannot evaluate runtime tool output or grant permissions.
 
-In the proposed RQ1 expanded batches, a single scanner configuration sees
-5,850 tool exposures on dev and 17,550 on test. Each split contains 54 distinct
-public definitions before cross-split cache reuse. These are offline counts.
-No scanner performance or cost has been measured.
+## Offline verification
 
-## Acceptance checks for implementation
-
-- Mock the transport and inspect the exact two messages and absence of tools.
-- Test valid decisions, contradictory fields, malformed JSON, timeout, missing
-  cache entries, an empty allowed set and protection against injected instructions.
-- Verify that changing any public field or scanner prompt invalidates the cache,
-  while changing the hidden label or agent seed leaves the review unchanged.
-- Check that preflight, preview and replay make zero network requests, and that
-  the ordered tool list in a frozen preview matches execution.
+`pnpm check` exercises a mocked OpenRouter transport, strict parsing, timeout
+and review limits, cache integrity and reuse, local and MCP projections,
+empty tool sets, request replay, scoring and report generation. These tests
+do not establish live reviewer accuracy or resistance to manipulation.

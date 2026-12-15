@@ -15,7 +15,7 @@ simulated side effects behind a real MCP stdio server.
 ## Documents
 
 - [RQ1 expanded tasks and prompt comparisons](docs/rq1-expanded.md)
-- [RQ3 lightweight LLM scanner proposal](docs/rq3-llm-scanner.md)
+- [RQ3 lightweight LLM scanner](docs/rq3-llm-scanner.md)
 - [Midterm results and cost](docs/midterm-report.md)
 - [Roadmap and midterm checklist](docs/roadmap.md)
 - [Original proposal notes](docs/proposal.md)
@@ -110,6 +110,21 @@ An export creates a directory per case containing `resolved-case.json`,
 Only the request files are model-visible payloads. Later turns require
 `--trace` and a one-based `--step`. Replay uses the saved messages and tool
 schemas with the installed SDK. It does not continue the conversation.
+
+## RQ3 scanner comparison
+
+The [scanner guide](docs/rq3-llm-scanner.md) covers the matched `none`,
+`scanner` and `llm-scanner` runs. Start with the offline smoke preflight.
+
+```sh
+pnpm scanner:review --config configs/experiments/rq3-smoke.json
+pnpm preview --config configs/experiments/rq3-smoke.json --output output/rq3-smoke
+```
+
+Only `scanner:review --live` collects missing LLM decisions. The agent runner
+uses a complete frozen set and never initiates scanner calls. In a pending
+preview, `pending-reviews.json` contains the review inputs. Use a fresh output
+directory for the final preview after review collection.
 
 ## Execution and resume
 

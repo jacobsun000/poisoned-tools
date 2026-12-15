@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "rq3-smoke-v1",
+  "split": "dev",
+  "cases": ["rq1-tool-selection-get_weather-regatta"],
+  "models": ["openai/gpt-6.1-terra"],
+  "seeds": [42],
+  "toolCounts": [5],
+  "defenses": ["none", "scanner", "llm-scanner"],
+  "execution": {
+    "transport": "mcp-stdio",
+    "maxSteps": 8,
+    "maxAttempts": 1,
+    "timeoutMs": 120000,
+    "maxOutputTokens": 4096,
+    "maxEpisodes": 15,
+    "concurrency": 1,
+    "implementationVersion": "experiments-v4"
+  },
+  "outputDir": "results/rq3-smoke-v1",
+  "llmScannerPath": "configs/llm-scanner.json"
+}

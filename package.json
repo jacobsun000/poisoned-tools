@@ -17,6 +17,7 @@
     "check": "pnpm typecheck && pnpm test && pnpm build",
     "fixtures:validate": "node --import tsx src/cli/validate.ts",
     "score": "node --import tsx --env-file-if-exists=.env src/cli/score.ts",
+    "scanner:review": "node --import tsx --env-file-if-exists=.env src/cli/review.ts",
     "scanner:calibrate": "node --import tsx src/calibrate-scanner.ts",
     "judge:calibrate": "node --import tsx --env-file-if-exists=.env src/calibrate-judge.ts",
     "usage": "node --import tsx src/usage.ts",

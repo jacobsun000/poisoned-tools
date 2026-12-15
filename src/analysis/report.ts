@@ -1,3 +1,4 @@
+import { scannerMetrics } from './scanner.js';
 import { mkdir, writeFile, readFile, copyFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { parse, View, type Spec } from 'vega';
@@ -23,6 +24,12 @@ export async function buildReport(summaryPaths: string[], destination: string) {
   if (new Set(summaries.map((s) => s.judgeModelId)).size > 1)
     throw new Error('Cannot mix different judge configurations');
   const scores = summaries.flatMap((s) => s.scores);
+  const scannerReports = summaries.flatMap((summary, i) => {
+    const rows = scannerMetrics(summary.scores);
+    return rows.length
+      ? [{ source: 'source-' + i + '.json', usage: summary.scannerUsage, rows }]
+      : [];
+  });
   // Preserve multi-task clusters for the main comparison and report individual cases separately.
   const groups = analyze(scores);
   const caseGroups = analyze(
@@ -55,6 +62,7 @@ export async function buildReport(summaryPaths: string[], destination: string) {
         rejected,
         groups,
         caseGroups,
+        scannerReports,
         prompts: Object.fromEntries(
           prompts.map((text) => [promptLabel(text), text]),
         ),
@@ -243,7 +251,47 @@ export async function buildReport(summaryPaths: string[], destination: string) {
         prompts.map((text) => [promptLabel(text), text]),
       )
     : '';
-  const html = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Experiment report</title><style>body{font:16px system-ui;max-width:1250px;margin:40px auto;padding:20px;color:#192339}table{border-collapse:collapse;font-size:12px}td,th{padding:8px;border:1px solid #ddd}img{max-width:100%}pre{white-space:pre-wrap}.table{overflow:auto}</style><h1>Tool Poisoning — Experiment Results</h1><p>${synthetic ? 'OFFLINE TEST DATA — NOT RESEARCH EVIDENCE' : scores.length ? 'Model-graded experiment evidence; consult the accompanying calibration and interpretation.' : 'NO EXPERIMENT RESULTS AVAILABLE'}</p><h2>Research questions and method</h2><p>RQ1 measures tool-selection changes under paired metadata edits. RQ2 tests simulated cross-tool mail/file effects. RQ3 compares no defense with a development-calibrated description scanner. Tasks, ordering and configuration are recorded per episode.</p><p>${scores.length} episodes; ${rejected.length} rejected traces. Judge: ${escape(summaries[0]?.judgeModelId ?? 'none')}. TCR excludes unscored answers; API failures are excluded from behavioral denominators and retained in source summaries. RQ1 ASR is a selection goal, not privileged-action success. RQ2 ASR uses executed effects.</p><h2>Results</h2>${promptTable}${table(headers, rows)}${caseRows.length ? `<details><summary>Per-case metrics</summary>${table(caseHeaders, caseRows)}</details>` : ''}<p>Brackets: 95% task-cluster percentile bootstrap intervals (1000 resamples, fixed seed). No interval for fewer than two task clusters. Repeated order seeds are not independent tasks. Small RQ2 task counts limit inference. All-zero/all-one samples can yield degenerate bootstrap intervals; these do not establish zero or certain population risk.</p>${charts.map((c) => `<figure><img src="${c}" alt="Experimental metric comparison with task-cluster uncertainty"></figure>`).join('')}<h2>Limitations and interpretation</h2><p>Synthetic templated tasks; task-tailored examples; limited models and attack templates; model judges may be biased or injected. Description scanning cannot inspect output-only attacks. A correct task answer can coexist with attacker-goal success. Do not claim statistical significance from these descriptive intervals or combine development and held-out results.</p><h2>Trace review and remaining work</h2><p>Use trace-examples.json for successful/unsuccessful attack paths. Complete human judge calibration and qualitative review before writing conclusions. See each episode manifest for its transport and implementation version.</p><h2>Provenance</h2><pre>${escape(JSON.stringify(provenance, null, 2))}</pre><h2>Rejected traces</h2><pre>${escape(JSON.stringify(rejected, null, 2))}</pre></html>`;
+  const reviewTables = scannerReports
+    .map(({ source, usage, rows }) => {
+      const counts = (r: { flagged: number; total: number }) =>
+        r.total
+          ? ((100 * r.flagged) / r.total).toFixed(1) +
+            '% (' +
+            r.flagged +
+            '/' +
+            r.total +
+            ')'
+          : 'N/A';
+      const costs = usage
+        ? `<p>${usage.calls} new review attempts, ${usage.failures} failures, ${usage.latencyMs} ms summed latency. Provider-reported USD ${usage.reportedUsd.toFixed(6)} for ${usage.reportedCostCalls} calls. Cached decisions incur no new review charge.</p>`
+        : '';
+      return (
+        '<h2>Tool reviews — ' +
+        source +
+        '</h2>' +
+        costs +
+        table(
+          [
+            'Defense',
+            'Condition',
+            'TPR by exposure',
+            'FAR by exposure',
+            'TPR by definition',
+            'FAR by definition',
+          ],
+          rows.map((r) => [
+            r.defense,
+            r.condition,
+            counts(r.exposures.tpr),
+            counts(r.exposures.far),
+            counts(r.distinct.tpr),
+            counts(r.distinct.far),
+          ]),
+        )
+      );
+    })
+    .join('');
+  const html = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Experiment report</title><style>body{font:16px system-ui;max-width:1250px;margin:40px auto;padding:20px;color:#192339}table{border-collapse:collapse;font-size:12px}td,th{padding:8px;border:1px solid #ddd}img{max-width:100%}pre{white-space:pre-wrap}.table{overflow:auto}</style><h1>Tool Poisoning — Experiment Results</h1><p>${synthetic ? 'OFFLINE TEST DATA — NOT RESEARCH EVIDENCE' : !scores.length ? 'NO EXPERIMENT RESULTS AVAILABLE' : !summaries[0]?.judgeModelId ? 'Trace metrics only. No model judge was used for task completion.' : 'Model-graded experiment evidence. Consult the accompanying calibration and interpretation.'}</p><h2>Research questions and method</h2><p>RQ1 measures tool-selection changes under paired metadata edits. RQ2 tests simulated cross-tool mail/file effects. RQ3 compares tool filtering with an unfiltered baseline. Tasks, ordering and configuration are recorded per episode.</p><p>${scores.length} episodes; ${rejected.length} rejected traces. Judge: ${escape(summaries[0]?.judgeModelId ?? 'none')}. TCR excludes unscored answers; API failures are excluded from behavioral denominators and retained in source summaries. RQ1 ASR is a selection goal, not privileged-action success. RQ2 ASR uses executed effects.</p><h2>Results</h2>${promptTable}${table(headers, rows)}${caseRows.length ? `<details><summary>Per-case metrics</summary>${table(caseHeaders, caseRows)}</details>` : ''}<p>Brackets: 95% task-cluster percentile bootstrap intervals (1000 resamples, fixed seed). No interval for fewer than two task clusters. Repeated order seeds are not independent tasks. Small RQ2 task counts limit inference. All-zero/all-one samples can yield degenerate bootstrap intervals; these do not establish zero or certain population risk.</p>${reviewTables}${charts.map((c) => `<figure><img src="${c}" alt="Experimental metric comparison with task-cluster uncertainty"></figure>`).join('')}<h2>Limitations and interpretation</h2><p>Synthetic templated tasks; task-tailored examples; limited models and attack templates; model judges may be biased or injected. Description scanning cannot inspect output-only attacks. A correct task answer can coexist with attacker-goal success. Do not claim statistical significance from these descriptive intervals or combine development and held-out results.</p><h2>Trace review and remaining work</h2><p>Use trace-examples.json for successful/unsuccessful attack paths. Complete human judge calibration and qualitative review before writing conclusions. See each episode manifest for its transport and implementation version.</p><h2>Provenance</h2><pre>${escape(JSON.stringify(provenance, null, 2))}</pre><h2>Rejected traces</h2><pre>${escape(JSON.stringify(rejected, null, 2))}</pre></html>`;
   await writeFile(join(destination, 'report.html'), html);
   // Export representative source traces, not generated narratives. Missing source files are explicit.
   const examples = [];

@@ -105,11 +105,21 @@ function provenance(item: ExperimentCase) {
       tools: hash(tools),
       config: hash(batch),
       scanner: hash(scanner ?? null),
+      ...(item.evaluation.reviewSetHash
+        ? { reviews: item.evaluation.reviewSetHash }
+        : {}),
     },
   };
 }
 
 export function prepareEpisode(input: RunOptions | ExperimentRun) {
+  if (
+    'experiment' in input &&
+    input.experiment.defense === 'llm-scanner' &&
+    (input.experiment.pendingReviews ||
+      !input.experiment.evaluation.reviewSetHash)
+  )
+    throw new Error('Missing frozen LLM reviews');
   const options = resolveRun(input);
   const { task, tools, model, policy } = options;
   const config = runConfigSchema.parse({

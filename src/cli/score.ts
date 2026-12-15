@@ -1,5 +1,6 @@
 import { readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { collectUsage } from '../analysis/usage.js';
 import { groupKey } from '../analysis/statistics.js';
 import { createModel } from '../providers/openrouter.js';
 import { createAnswerJudge } from '../evaluation/judge.js';
@@ -65,6 +66,12 @@ async function main() {
     createdAt: new Date().toISOString(),
     judgeModelId: judgeModelId ?? null,
     overall: summarize(scores),
+    ...(scores.some((s) => s.reviewSetHash)
+      ? {
+          scannerUsage: (await collectUsage(root, undefined, 'scanner'))
+            .scanner,
+        }
+      : {}),
     groups: Object.fromEntries(
       Object.entries(groups).map(([k, v]) => [k, summarize(v)]),
     ),

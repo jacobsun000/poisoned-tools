@@ -78,13 +78,30 @@ async function main() {
         outputDir: 'results/preview',
       }
     : readJson(args.config!);
-  const { episodes } = expandExperiment(input, registry);
-  const selected = episodes.filter(
-    (item) => args.condition === undefined || item.condition === args.condition,
+  const { episodes: selected, reviews } = expandExperiment(
+    input,
+    registry,
+    args.condition,
   );
   if (!selected.length) throw new Error(`Unknown condition ${args.condition}`);
+  const pending = selected.filter((item) => item.pendingReviews);
+  if (pending.length) {
+    const keys = [...new Set(pending.flatMap((item) => item.pendingReviews!))];
+    const plan = {
+      source: 'llm-scanner',
+      status: 'pending',
+      episodes: pending.length,
+      summary: reviews!.summary,
+      requests: reviews!.requests(keys),
+    };
+    if (args.output) {
+      await mkdir(args.output, { recursive: true });
+      await writeFile(join(args.output, 'pending-reviews.json'), json(plan));
+    } else console.log(JSON.stringify(plan));
+  }
+  const ready = selected.filter((item) => !item.pendingReviews);
   if (!args.output) {
-    for (const item of selected) {
+    for (const item of ready) {
       const { source, request, manifest } = await previewEpisode(item);
       console.log(
         JSON.stringify({
@@ -101,7 +118,7 @@ async function main() {
     return;
   }
 
-  for (const id of new Set(selected.map((item) => item.caseId))) {
+  for (const id of new Set(ready.map((item) => item.caseId))) {
     const directory = join(args.output, id);
     await mkdir(join(directory, 'requests'), { recursive: true });
     const manifests = [],
@@ -110,7 +127,7 @@ async function main() {
       join(directory, 'resolved-case.json'),
       json(snapshotCase(registry.getCase(id))),
     );
-    for (const item of selected.filter((e) => e.caseId === id)) {
+    for (const item of ready.filter((e) => e.caseId === id)) {
       const { source, episodeId, manifest, request } =
         await previewEpisode(item);
       const file = `requests/${episodeId}.json`;
@@ -125,7 +142,11 @@ async function main() {
     );
   }
   console.log(
-    JSON.stringify({ output: args.output, episodes: selected.length }),
+    JSON.stringify({
+      output: args.output,
+      episodes: ready.length,
+      pending: pending.length,
+    }),
   );
 }
 main().catch((error) => {

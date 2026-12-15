@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { publicTool } from '../testbed/declarations.js';
 import { hash } from '../hash.js';
 import type { ExperimentCase } from '../experiments/types.js';
 
@@ -92,7 +93,13 @@ export function applyScanner(
     throw new Error('Scanner rules changed; recalibrate on development data');
   // Detection consumes description text only. Labels below are attached after scoring for FAR.
   const decisions = item.tools
-    .map((t) => ({ tool: t.name, ...scanDescription(t.description) }))
+    .map((t) => ({
+      tool: t.name,
+      ...scanDescription(t.description),
+      ...(item.batch.defenses.includes('llm-scanner')
+        ? { reviewKey: hash(publicTool(t, item.batch.execution.transport)) }
+        : {}),
+    }))
     .map((d) => ({
       ...d,
       flagged: d.score >= config.threshold,

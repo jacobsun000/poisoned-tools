@@ -13,5 +13,6 @@ export type ExperimentCase = ReturnType<typeof materialize> & {
   defense: ExperimentConfig['defenses'][number];
   resolved: ResolvedCase;
   batch: ExperimentConfig;
+  pendingReviews?: string[];
   scanner?: ScannerConfig;
 };

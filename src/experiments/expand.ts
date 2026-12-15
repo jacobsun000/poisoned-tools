@@ -1,3 +1,5 @@
+import { ReviewPlan } from '../defenses/llm-scanner.js';
+import { llmScannerSchema } from '../defenses/llm-review.js';
 import { applyScanner, scannerConfigSchema } from '../defenses/scanner.js';
 import { evaluationMetadataSchema } from '../evaluation/metadata.js';
 import { readJson } from '../fixtures/loader.js';
@@ -9,6 +11,7 @@ import type { ExperimentCase } from './types.js';
 export function expandExperiment(
   input: unknown,
   registry: FixtureRegistry = loadRegistry(),
+  previewCondition?: string,
 ) {
   const batch = experimentSchema.parse(input);
   for (const model of batch.models)
@@ -17,6 +20,16 @@ export function expandExperiment(
   const scanner = batch.defenses.includes('scanner')
     ? scannerConfigSchema.parse(readJson(batch.scannerPath))
     : undefined;
+
+  const reviews = batch.defenses.includes('llm-scanner')
+    ? new ReviewPlan(
+        llmScannerSchema.parse(
+          readJson(batch.llmScannerPath ?? 'configs/llm-scanner.json'),
+        ),
+      )
+    : undefined;
+  if (reviews && !registry.models.includes(reviews.settings.modelId))
+    throw new Error('Unknown scanner model ' + reviews.settings.modelId);
 
   // Bound the whole product before allocating any episodes.
   let total = 0;
@@ -59,6 +72,11 @@ export function expandExperiment(
       for (const count of counts)
         for (const seed of batch.seeds)
           for (const condition of conditions) {
+            if (
+              previewCondition !== undefined &&
+              condition !== previewCondition
+            )
+              continue;
             const base = materialize(resolved, condition, seed, count);
             for (const defense of batch.defenses) {
               const item: ExperimentCase = {
@@ -76,10 +94,25 @@ export function expandExperiment(
               };
               const episode =
                 defense === 'scanner' ? applyScanner(item, scanner!) : item;
-              evaluationMetadataSchema.parse(episode.evaluation);
+              if (defense === 'llm-scanner') {
+                episode.evaluation = { ...episode.evaluation, defense };
+                episode.pendingReviews = reviews!.register(episode);
+              } else evaluationMetadataSchema.parse(episode.evaluation);
               episodes.push(episode);
             }
           }
   }
-  return { batch, scanner, episodes };
+  // Never mix different snapshots in a batch. A partial cache can only be previewed.
+  const frozen =
+    reviews && !reviews.missing.length ? reviews.freeze() : undefined;
+  if (reviews && frozen) {
+    for (const [index, item] of episodes.entries()) {
+      if (!item.pendingReviews) continue;
+      const { pendingReviews, ...base } = item;
+      const filtered = reviews.apply(base, pendingReviews, frozen.hash);
+      evaluationMetadataSchema.parse(filtered.evaluation);
+      episodes[index] = filtered;
+    }
+  }
+  return { batch, scanner, episodes, reviews, frozen };
 }

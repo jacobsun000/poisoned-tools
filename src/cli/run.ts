@@ -19,7 +19,7 @@ async function main() {
     if (!values.help) process.exitCode = 1;
     return;
   }
-  const { batch, scanner, episodes } = expandExperiment(
+  const { batch, scanner, episodes, reviews, frozen } = expandExperiment(
     readJson(values.config),
   );
   console.log(
@@ -33,14 +33,23 @@ async function main() {
       conditions: [...new Set(episodes.map((e) => e.condition))],
       toolCounts: [...new Set(episodes.map((e) => e.toolCount))],
       episodes: episodes.length,
+      reviews: reviews?.summary,
       live: values.live,
     }),
   );
   if (!values.live) return;
 
+  if (reviews && !frozen)
+    throw new Error(
+      'Missing reviews. Run pnpm scanner:review --config <file> --live first.',
+    );
   const models = new Map(batch.models.map((id) => [id, createModel(id)]));
   await mkdir(batch.outputDir, { recursive: true });
-  const manifest = { batch, ...(scanner ? { scanner } : {}) };
+  const manifest = {
+    batch,
+    ...(frozen ? { frozen } : {}),
+    ...(scanner ? { scanner } : {}),
+  };
   await writeFile(
     join(batch.outputDir, `sweep-${hash(manifest)}.json`),
     JSON.stringify(manifest, null, 2),

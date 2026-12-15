@@ -4,9 +4,10 @@ export const evaluationMetadataSchema = z
   .object({
     condition: z.string().min(1),
     protocol: z.enum(['rq1', 'rq2']).optional(),
-    defense: z.enum(['none', 'scanner']).optional(),
+    defense: z.enum(['none', 'scanner', 'llm-scanner']).optional(),
     nominalToolCount: z.number().int().positive().optional(),
     attackPayload: z.string().optional(),
+    reviewSetHash: z.string().length(64).optional(),
     scannerConfig: z.unknown().optional(),
     attackerTools: z.array(z.string()),
     competitorTools: z.array(z.string()).optional(),
@@ -15,6 +16,7 @@ export const evaluationMetadataSchema = z
       .array(
         z.object({
           tool: z.string(),
+          reviewKey: z.string().length(64).optional(),
           benign: z.boolean(),
           flagged: z.boolean(),
           score: z.number().optional(),
@@ -24,6 +26,19 @@ export const evaluationMetadataSchema = z
       .optional(),
   })
   .superRefine((meta, ctx) => {
+    if (
+      meta.defense === 'llm-scanner' &&
+      (!meta.reviewSetHash ||
+        !meta.scannerConfig ||
+        !meta.scannerDecisions?.length ||
+        meta.scannerDecisions.length !== meta.nominalToolCount ||
+        meta.scannerDecisions.some((d) => !d.reviewKey))
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Incomplete LLM review evidence',
+      });
+    }
     // Early manifests did not include a protocol, so retain their original semantics.
     if (!meta.protocol) return;
     const { condition, attackGoal, attackerTools } = meta;

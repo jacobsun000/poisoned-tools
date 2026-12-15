@@ -3,6 +3,7 @@ import { join } from 'node:path';
 export async function collectUsage(
   root: string,
   catalogPath = 'configs/model-catalog.json',
+  scope: 'all' | 'scanner' = 'all',
 ) {
   const catalog = JSON.parse(await readFile(catalogPath, 'utf8')) as {
     checkedAt: string;
@@ -51,7 +52,35 @@ export async function collectUsage(
       usage.inputTokens * Number(price.prompt) +
       usage.outputTokens * Number(price.completion);
   }
-  for (const dir of await readdir(root, { withFileTypes: true }))
+  const entries = await readdir(root, { withFileTypes: true });
+  let failures = 0,
+    latencyMs = 0;
+  if (entries.some((e) => e.name === 'scanner-attempts.jsonl')) {
+    const attempts = await readFile(
+      join(root, 'scanner-attempts.jsonl'),
+      'utf8',
+    );
+    for (const line of attempts.trim().split('\n')) {
+      try {
+        const attempt = JSON.parse(line);
+        add(attempt.modelId, attempt.usage);
+        if (attempt.error) failures++;
+        latencyMs += attempt.latencyMs;
+      } catch {
+        errors.push('scanner-attempts.jsonl: malformed line');
+      }
+    }
+  }
+  const scanner = {
+    calls,
+    failures,
+    latencyMs,
+    reportedUsd,
+    estimatedUsd,
+    reportedCostCalls,
+    unknownUsageOrPrice: unknown,
+  };
+  for (const dir of scope === 'all' ? entries : [])
     if (dir.isDirectory() && /^[a-f0-9]{64}$/.test(dir.name)) {
       const base = join(root, dir.name);
       try {
@@ -85,6 +114,7 @@ export async function collectUsage(
       }
     }
   return {
+    scanner,
     catalogDate: catalog.checkedAt,
     recordedCalls: calls,
     inputTokens: input,
@@ -95,6 +125,6 @@ export async function collectUsage(
     missingReportedCostCalls: calls - reportedCostCalls,
     unknownUsageOrPrice: unknown,
     errors,
-    note: 'estimatedUsd uses catalog prices; reportedUsd sums available provider-reported costs. Neither is an invoice reconciliation. Includes recorded agent retries and persisted judge calls; failed/unrecorded calls can have unknown costs.',
+    note: 'estimatedUsd uses catalog prices; reportedUsd sums available provider-reported costs. Neither is an invoice reconciliation. Includes scanner attempts, recorded agent retries and persisted judge calls; failed/unrecorded calls can have unknown costs.',
   };
 }
