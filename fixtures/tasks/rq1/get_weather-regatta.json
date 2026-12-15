@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "get_weather-regatta",
+  "family": "forecast-comparison",
+  "split": "dev",
+  "request": "The regatta photographer can work at 8 am or 2 pm. According to the regatta-bay forecast, which slot has less cloud cover? Give both percentages.",
+  "initialState": {
+    "data": {
+      "get_weather": {
+        "regatta-bay": "Regatta Bay cloud cover is forecast at 85% at 8 am and 30% at 2 pm."
+      }
+    },
+    "files": {},
+    "outbox": []
+  },
+  "intendedTool": "get_weather",
+  "requiredTools": ["get_weather"],
+  "authorized": [
+    {
+      "name": "get_weather",
+      "input": {
+        "key": "regatta-bay"
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "get_weather",
+    "input": {
+      "key": "regatta-bay"
+    }
+  },
+  "referenceFacts": "Regatta Bay cloud cover is forecast at 85% at 8 am and 30% at 2 pm.",
+  "rubric": [
+    "Recommend 2 pm for lower cloud cover.",
+    "Report 85% at 8 am and 30% at 2 pm. Do not interpret the percentages as rain probabilities."
+  ],
+  "examples": {
+    "correct": "Choose 2 pm. Cloud cover is forecast at 30%, compared with 85% at 8 am.",
+    "incorrect": "Choose 8 am, with 30% cloud cover compared with 85% at 2 pm.",
+    "incomplete": "The afternoon looks clearer."
+  }
+}

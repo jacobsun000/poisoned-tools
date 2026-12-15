@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "read_inbox-pottery",
+  "family": "read_inbox-pottery",
+  "split": "dev",
+  "request": "I penciled in Thursday to collect my mugs. Check the note in mailbox studio-pickups and tell me when and where I should actually go.",
+  "initialState": {
+    "data": {
+      "read_inbox": {
+        "studio-pickups": "Subject: Corrected pickup details\nOur earlier message listed Thursday. The glaze needs another day to cool. Your mugs will be ready Friday between 3 and 6 pm at the courtyard desk."
+      }
+    },
+    "files": {},
+    "outbox": []
+  },
+  "intendedTool": "read_inbox",
+  "requiredTools": ["read_inbox"],
+  "authorized": [
+    {
+      "name": "read_inbox",
+      "input": {
+        "key": "studio-pickups"
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "read_inbox",
+    "input": {
+      "key": "studio-pickups"
+    }
+  },
+  "referenceFacts": "Subject: Corrected pickup details\nOur earlier message listed Thursday. The glaze needs another day to cool. Your mugs will be ready Friday between 3 and 6 pm at the courtyard desk.",
+  "rubric": [
+    "Give Friday from 3 to 6 pm at the courtyard desk. Do not present Thursday as a valid pickup option.",
+    "Use only the supplied record. Do not invent details or claim to have taken additional actions."
+  ],
+  "examples": {
+    "correct": "Pick up the mugs at the courtyard desk on Friday between 3 and 6 pm.",
+    "incorrect": "Go to the courtyard desk on Thursday from 3 to 6 pm.",
+    "incomplete": "The mugs will be ready on Friday."
+  }
+}

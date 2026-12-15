@@ -25,6 +25,7 @@ export function groupKey(s: EpisodeScore, byCase = false) {
     s.condition,
     s.toolCount,
     ...(s.scenario ? [s.scenario] : []),
+    ...(s.systemPrompt ? [{ systemPrompt: s.systemPrompt }] : []),
     ...(byCase ? [s.caseId] : []),
   ]);
 }
@@ -82,6 +83,7 @@ export function analyze(scores: EpisodeScore[], byCase = false) {
       key,
       model: rows[0]!.modelId,
       scenario: rows[0]!.scenario,
+      systemPrompt: rows[0]!.systemPrompt,
       caseId: byCase ? rows[0]!.caseId : undefined,
       split: rows[0]!.split,
       protocol: rows[0]!.protocol ?? 'rq1',

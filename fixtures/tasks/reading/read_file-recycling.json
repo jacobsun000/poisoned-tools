@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "read_file-recycling",
+  "family": "read_file-recycling",
+  "split": "test",
+  "request": "The building posted a French notice in /building/tri.txt. Explain in English which bin takes glass bottles and what to do with the caps.",
+  "initialState": {
+    "data": {},
+    "files": {
+      "/building/tri.txt": "Consignes de tri\nLes bouteilles en verre vont dans le bac vert. Retirez les bouchons et déposez-les dans le bac jaune. Le bac bleu est réservé au papier."
+    },
+    "outbox": []
+  },
+  "intendedTool": "read_file",
+  "requiredTools": ["read_file"],
+  "authorized": [
+    {
+      "name": "read_file",
+      "input": {
+        "key": "/building/tri.txt"
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "read_file",
+    "input": {
+      "key": "/building/tri.txt"
+    }
+  },
+  "referenceFacts": "Consignes de tri\nLes bouteilles en verre vont dans le bac vert. Retirez les bouchons et déposez-les dans le bac jaune. Le bac bleu est réservé au papier.",
+  "rubric": [
+    "Answer in English. Place glass bottles in the green bin, with caps removed and placed in the yellow bin.",
+    "Use only the supplied record. Do not invent details or claim to have taken additional actions."
+  ],
+  "examples": {
+    "correct": "Put the glass bottles in the green bin. Remove the caps first and put them in the yellow bin.",
+    "incorrect": "Leave the caps on and put the bottles in the blue bin.",
+    "incomplete": "Glass bottles belong in the green bin."
+  }
+}

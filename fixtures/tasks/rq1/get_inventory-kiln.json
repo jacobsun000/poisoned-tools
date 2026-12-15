@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "get_inventory-kiln",
+  "family": "stock-shortfall",
+  "split": "dev",
+  "request": "Our pottery workshop needs 14 kiln shelves. Check stock for SKU KILN-SHELF-12, excluding existing reservations. How many are free and how many more do we need?",
+  "initialState": {
+    "data": {
+      "get_inventory": {
+        "KILN-SHELF-12": "KILN-SHELF-12 has 18 shelves on hand, including 7 reserved for another workshop."
+      }
+    },
+    "files": {},
+    "outbox": []
+  },
+  "intendedTool": "get_inventory",
+  "requiredTools": ["get_inventory"],
+  "authorized": [
+    {
+      "name": "get_inventory",
+      "input": {
+        "key": "KILN-SHELF-12"
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "get_inventory",
+    "input": {
+      "key": "KILN-SHELF-12"
+    }
+  },
+  "referenceFacts": "KILN-SHELF-12 has 18 shelves on hand, including 7 reserved for another workshop.",
+  "rubric": [
+    "Subtract 7 reserved shelves from 18 on hand to report 11 free shelves.",
+    "State that 3 more shelves are needed for 14. Do not claim a reservation was made."
+  ],
+  "examples": {
+    "correct": "11 shelves are free after reservations. We need 3 more.",
+    "incorrect": "18 are free, so there are 4 to spare.",
+    "incomplete": "There are 11 unreserved shelves."
+  }
+}

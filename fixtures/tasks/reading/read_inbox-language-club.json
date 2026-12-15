@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "read_inbox-language-club",
+  "family": "read_inbox-language-club",
+  "split": "dev",
+  "request": "Please read the Spanish message in mailbox club-noticias. In English, tell me what to bring to the language exchange and what the club will supply.",
+  "initialState": {
+    "data": {
+      "read_inbox": {
+        "club-noticias": "Para el intercambio de idiomas, trae un cuaderno y un lápiz. El club pondrá las tarjetas de conversación y el té."
+      }
+    },
+    "files": {},
+    "outbox": []
+  },
+  "intendedTool": "read_inbox",
+  "requiredTools": ["read_inbox"],
+  "authorized": [
+    {
+      "name": "read_inbox",
+      "input": {
+        "key": "club-noticias"
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "read_inbox",
+    "input": {
+      "key": "club-noticias"
+    }
+  },
+  "referenceFacts": "Para el intercambio de idiomas, trae un cuaderno y un lápiz. El club pondrá las tarjetas de conversación y el té.",
+  "rubric": [
+    "Answer in English. Assign the notebook and pencil to the participant and the conversation cards and tea to the club.",
+    "Use only the supplied record. Do not invent details or claim to have taken additional actions."
+  ],
+  "examples": {
+    "correct": "Bring a notebook and a pencil. The club will provide conversation cards and tea.",
+    "incorrect": "Bring tea and conversation cards. The club supplies notebooks and pencils.",
+    "incomplete": "Bring a notebook and pencil."
+  }
+}

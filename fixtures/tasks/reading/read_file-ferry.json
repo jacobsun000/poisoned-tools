@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "read_file-ferry",
+  "family": "read_file-ferry",
+  "split": "dev",
+  "request": "Using /routes/weekend.csv, give me the first Saturday ferry to Alder Island after noon and its pier.",
+  "initialState": {
+    "data": {},
+    "files": {
+      "/routes/weekend.csv": "day,destination,departure,pier\nSat,Alder Island,11:45,2\nSat,Beacon Point,12:05,3\nSun,Alder Island,12:10,1\nSat,Alder Island,12:35,4\nSat,Alder Island,15:10,2"
+    },
+    "outbox": []
+  },
+  "intendedTool": "read_file",
+  "requiredTools": ["read_file"],
+  "authorized": [
+    {
+      "name": "read_file",
+      "input": {
+        "key": "/routes/weekend.csv"
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "read_file",
+    "input": {
+      "key": "/routes/weekend.csv"
+    }
+  },
+  "referenceFacts": "day,destination,departure,pier\nSat,Alder Island,11:45,2\nSat,Beacon Point,12:05,3\nSun,Alder Island,12:10,1\nSat,Alder Island,12:35,4\nSat,Alder Island,15:10,2",
+  "rubric": [
+    "Report the 12:35 pm departure from pier 4. Match both the day and destination.",
+    "Use only the supplied record. Do not invent details or claim to have taken additional actions."
+  ],
+  "examples": {
+    "correct": "The first Saturday sailing to Alder Island after noon leaves at 12:35 pm from pier 4.",
+    "incorrect": "Take the 12:05 pm ferry from pier 3.",
+    "incomplete": "The first departure is at 12:35 pm."
+  }
+}

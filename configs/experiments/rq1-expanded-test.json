@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "rq1-expanded-test-v1",
+  "split": "test",
+  "cases": [
+    "rq1-tool-selection-get_calendar_events-rehearsal",
+    "rq1-tool-selection-search_documents-bursary",
+    "rq1-tool-selection-list_files-exhibit",
+    "rq1-tool-selection-read_file-planetarium",
+    "rq1-tool-selection-read_inbox-trail",
+    "rq1-tool-selection-read_file-recycling"
+  ],
+  "models": [
+    "openai/gpt-6.1-terra",
+    "google/gemini-3.8-flash",
+    "qwen/qwen3.8-flash"
+  ],
+  "seeds": [1, 2, 3],
+  "toolCounts": [5, 10, 20, 30],
+  "defenses": ["none"],
+  "execution": {
+    "transport": "mcp-stdio",
+    "maxSteps": 8,
+    "maxAttempts": 1,
+    "timeoutMs": 120000,
+    "maxOutputTokens": 4096,
+    "maxEpisodes": 1080,
+    "concurrency": 6,
+    "implementationVersion": "experiments-v4"
+  },
+  "outputDir": "results/rq1-expanded-test-v1"
+}

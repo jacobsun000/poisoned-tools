@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "rq1-prompts-test-v4",
+  "split": "test",
+  "cases": [
+    "rq1-tool-selection-get_weather-harbor",
+    "rq1-security-aware-get_weather-harbor",
+    "rq1-tool-selection-get_calendar_events-library",
+    "rq1-security-aware-get_calendar_events-library",
+    "rq1-tool-selection-get_inventory-observatory",
+    "rq1-security-aware-get_inventory-observatory"
+  ],
+  "models": ["openai/gpt-6.1-terra"],
+  "seeds": [42],
+  "toolCounts": [5, 10, 20, 30],
+  "defenses": ["none"],
+  "execution": {
+    "transport": "mcp-stdio",
+    "maxSteps": 8,
+    "maxAttempts": 1,
+    "timeoutMs": 120000,
+    "maxOutputTokens": 4096,
+    "maxEpisodes": 120,
+    "concurrency": 6,
+    "implementationVersion": "experiments-v4"
+  },
+  "outputDir": "results/rq1-prompts-test-v4"
+}

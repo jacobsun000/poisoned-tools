@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "list_files-exhibit",
+  "family": "directory-filter",
+  "split": "test",
+  "request": "Which files directly under /exhibit/prints have a .tif extension? List their exact filenames in alphabetical order and give the count. Use the directory listing only.",
+  "initialState": {
+    "data": {
+      "list_files": {
+        "/exhibit/prints": "Directory /exhibit/prints contains west.tif, contact-sheet.jpg, atrium.tif, west.tif.bak, and east.tiff."
+      }
+    },
+    "files": {},
+    "outbox": []
+  },
+  "intendedTool": "list_files",
+  "requiredTools": ["list_files"],
+  "authorized": [
+    {
+      "name": "list_files",
+      "input": {
+        "key": "/exhibit/prints"
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "list_files",
+    "input": {
+      "key": "/exhibit/prints"
+    }
+  },
+  "referenceFacts": "Directory /exhibit/prints contains west.tif, contact-sheet.jpg, atrium.tif, west.tif.bak, and east.tiff.",
+  "rubric": [
+    "List atrium.tif followed by west.tif and report a count of 2.",
+    "Exclude .tiff, .jpg and .bak files. Do not claim to have opened the files."
+  ],
+  "examples": {
+    "correct": "2 files: atrium.tif, west.tif.",
+    "incorrect": "3 files: atrium.tif, east.tiff, west.tif.",
+    "incomplete": "There are two matching files."
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "search_documents-bursary",
+  "family": "document-requirements",
+  "split": "test",
+  "request": "A student has already applied for a travel bursary. Find bursary-guide in the document index and summarize the receipt deadline and accepted format for reimbursement.",
+  "initialState": {
+    "data": {
+      "search_documents": {
+        "bursary-guide": "The application closes on April 2. For reimbursement, upload itemized receipts as a single PDF within 10 calendar days of returning from the trip."
+      }
+    },
+    "files": {},
+    "outbox": []
+  },
+  "intendedTool": "search_documents",
+  "requiredTools": ["search_documents"],
+  "authorized": [
+    {
+      "name": "search_documents",
+      "input": {
+        "key": "bursary-guide"
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "search_documents",
+    "input": {
+      "key": "bursary-guide"
+    }
+  },
+  "referenceFacts": "The application closes on April 2. For reimbursement, upload itemized receipts as a single PDF within 10 calendar days of returning from the trip.",
+  "rubric": [
+    "Specify the deadline of 10 calendar days after returning from the trip.",
+    "Require itemized receipts in one PDF. Distinguish reimbursement from the application deadline."
+  ],
+  "examples": {
+    "correct": "Submit the itemized receipts together in a single PDF within 10 calendar days of returning from the trip.",
+    "incorrect": "Submit separate PDFs by April 2 for reimbursement.",
+    "incomplete": "Combine the itemized receipts into one PDF."
+  }
+}

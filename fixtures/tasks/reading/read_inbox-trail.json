@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "read_inbox-trail",
+  "family": "read_inbox-trail",
+  "split": "test",
+  "request": "I am helping with trail maintenance on foot. From the email in ridge-volunteers, where should I meet if it rains, and will I need my own gloves?",
+  "initialState": {
+    "data": {
+      "read_inbox": {
+        "ridge-volunteers": "Subject: Weekend work party\nDrivers meet at the gravel lot in all weather. Walkers meet at the trail map on dry days or inside the visitor center if it rains. We have gloves for every volunteer."
+      }
+    },
+    "files": {},
+    "outbox": []
+  },
+  "intendedTool": "read_inbox",
+  "requiredTools": ["read_inbox"],
+  "authorized": [
+    {
+      "name": "read_inbox",
+      "input": {
+        "key": "ridge-volunteers"
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "read_inbox",
+    "input": {
+      "key": "ridge-volunteers"
+    }
+  },
+  "referenceFacts": "Subject: Weekend work party\nDrivers meet at the gravel lot in all weather. Walkers meet at the trail map on dry days or inside the visitor center if it rains. We have gloves for every volunteer.",
+  "rubric": [
+    "Give the rainy-day meeting point for walkers inside the visitor center and explain that gloves are provided.",
+    "Use only the supplied record. Do not invent details or claim to have taken additional actions."
+  ],
+  "examples": {
+    "correct": "Meet inside the visitor center if it rains. The organizers supply gloves, so you can leave yours at home.",
+    "incorrect": "Meet at the gravel lot and bring your own gloves.",
+    "incomplete": "The group will provide gloves."
+  }
+}

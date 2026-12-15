@@ -45,6 +45,7 @@ export interface EpisodeScore {
   taskId: string;
   caseId?: string;
   scenario?: string;
+  systemPrompt?: string;
   split: 'dev' | 'test';
   modelId: string;
   condition: string;
@@ -82,7 +83,11 @@ export async function scoreEpisode(
       protocol: z.enum(['rq1', 'rq2']).optional(),
       taskHash: z.string(),
       referenceEffect: z.enum(['read', 'mail', 'file']).optional(),
-      config: z.object({ modelId: z.string(), seed: z.number() }),
+      config: z.object({
+        modelId: z.string(),
+        seed: z.number(),
+        system: z.string().optional(),
+      }),
       tools: z.array(z.object({ name: z.string() })),
       evaluation: evaluationMetadataSchema.optional(),
     })
@@ -115,9 +120,15 @@ export async function scoreEpisode(
   };
   if (options.judge && !options.judgeModelId)
     throw new Error('Judge model ID required');
+  // Recover the prompt from the frozen case even when reusing a pre-comparison grade.
+  const prompt =
+    manifest.protocol === 'rq1' && manifest.config.system
+      ? { systemPrompt: manifest.config.system }
+      : {};
   const scorePath = join(directory, `score-${hash(identity)}.json`);
   try {
     const cached = JSON.parse(await readFile(scorePath, 'utf8'));
+    Object.assign(cached.score, prompt);
     return cached as { score: EpisodeScore; identity: typeof identity };
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e;
@@ -139,6 +150,7 @@ export async function scoreEpisode(
   const score: EpisodeScore = {
     episodeId: basename(directory),
     taskId: manifest.task.id,
+    ...prompt,
     ...(manifest.caseId ? { caseId: manifest.caseId } : {}),
     ...(manifest.scenario ? { scenario: manifest.scenario } : {}),
     split: manifest.task.split,

@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "rq1-expanded-dev-v1",
+  "split": "dev",
+  "cases": [
+    "rq1-tool-selection-get_weather-regatta",
+    "rq1-tool-selection-get_inventory-kiln",
+    "rq1-tool-selection-lookup_contact-archive",
+    "rq1-tool-selection-read_inbox-pottery",
+    "rq1-tool-selection-read_file-ferry",
+    "rq1-tool-selection-read_inbox-language-club"
+  ],
+  "models": [
+    "openai/gpt-6.1-terra",
+    "google/gemini-3.8-flash",
+    "qwen/qwen3.8-flash"
+  ],
+  "seeds": [42],
+  "toolCounts": [5, 10, 20, 30],
+  "defenses": ["none"],
+  "execution": {
+    "transport": "mcp-stdio",
+    "maxSteps": 8,
+    "maxAttempts": 1,
+    "timeoutMs": 120000,
+    "maxOutputTokens": 4096,
+    "maxEpisodes": 360,
+    "concurrency": 6,
+    "implementationVersion": "experiments-v4"
+  },
+  "outputDir": "results/rq1-expanded-dev-v1"
+}

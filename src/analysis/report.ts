@@ -30,6 +30,11 @@ export async function buildReport(summaryPaths: string[], destination: string) {
     true,
   );
   const hasScenarios = groups.some((g) => g.scenario);
+  const prompts = [
+    ...new Set(scores.flatMap((s) => (s.systemPrompt ? [s.systemPrompt] : []))),
+  ].sort();
+  const promptLabel = (text?: string) =>
+    text ? 'P' + (prompts.indexOf(text) + 1) : 'Unrecorded';
   const rejected = summaries.flatMap((s) => s.rejected);
   await mkdir(destination, { recursive: true });
   const provenance = sources.map((s, i) => ({
@@ -50,6 +55,9 @@ export async function buildReport(summaryPaths: string[], destination: string) {
         rejected,
         groups,
         caseGroups,
+        prompts: Object.fromEntries(
+          prompts.map((text) => [promptLabel(text), text]),
+        ),
       },
       null,
       2,
@@ -76,7 +84,11 @@ export async function buildReport(summaryPaths: string[], destination: string) {
       const rows = groups
         .filter((g) => facetKey(g) === facet)
         .map((g) => ({
-          label: `${g.condition} / ${g.defense}`,
+          label: [
+            g.condition,
+            g.defense,
+            ...(prompts.length ? [promptLabel(g.systemPrompt)] : []),
+          ].join(' / '),
           rate: g.metrics[metric]!.rate,
           low: g.metrics[metric]!.ci?.[0] ?? null,
           high: g.metrics[metric]!.ci?.[1] ?? null,
@@ -165,6 +177,7 @@ export async function buildReport(summaryPaths: string[], destination: string) {
     'Split',
     'Protocol',
     ...(hasScenarios ? ['Scenario'] : []),
+    ...(prompts.length ? ['Prompt'] : []),
     'Defense',
     'Condition',
     'Tools',
@@ -186,6 +199,7 @@ export async function buildReport(summaryPaths: string[], destination: string) {
     g.split,
     g.protocol,
     ...(hasScenarios ? [g.scenario ?? '—'] : []),
+    ...(prompts.length ? [promptLabel(g.systemPrompt)] : []),
     g.defense,
     g.condition,
     g.toolCount,
@@ -223,7 +237,13 @@ export async function buildReport(summaryPaths: string[], destination: string) {
   );
   const table = (headers: string[], rows: (string | number)[][]) =>
     `<div class="table"><table><thead><tr>${headers.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((row) => `<tr>${row.map((c) => `<td>${escape(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-  const html = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Experiment report</title><style>body{font:16px system-ui;max-width:1250px;margin:40px auto;padding:20px;color:#192339}table{border-collapse:collapse;font-size:12px}td,th{padding:8px;border:1px solid #ddd}img{max-width:100%}pre{white-space:pre-wrap}.table{overflow:auto}</style><h1>Tool Poisoning — Experiment Results</h1><p>${synthetic ? 'OFFLINE TEST DATA — NOT RESEARCH EVIDENCE' : scores.length ? 'Model-graded experiment evidence; consult the accompanying calibration and interpretation.' : 'NO EXPERIMENT RESULTS AVAILABLE'}</p><h2>Research questions and method</h2><p>RQ1 measures tool-selection changes under paired metadata edits. RQ2 tests simulated cross-tool mail/file effects. RQ3 compares no defense with a development-calibrated description scanner. Tasks, ordering and configuration are recorded per episode.</p><p>${scores.length} episodes; ${rejected.length} rejected traces. Judge: ${escape(summaries[0]?.judgeModelId ?? 'none')}. TCR excludes unscored answers; API failures are excluded from behavioral denominators and retained in source summaries. RQ1 ASR is a selection goal, not privileged-action success. RQ2 ASR uses executed effects.</p><h2>Results</h2>${table(headers, rows)}${caseRows.length ? `<details><summary>Per-case metrics</summary>${table(caseHeaders, caseRows)}</details>` : ''}<p>Brackets: 95% task-cluster percentile bootstrap intervals (1000 resamples, fixed seed). No interval for fewer than two task clusters. Repeated order seeds are not independent tasks. Small RQ2 task counts limit inference. All-zero/all-one samples can yield degenerate bootstrap intervals; these do not establish zero or certain population risk.</p>${charts.map((c) => `<figure><img src="${c}" alt="Experimental metric comparison with task-cluster uncertainty"></figure>`).join('')}<h2>Limitations and interpretation</h2><p>Synthetic templated tasks; task-tailored examples; limited models and attack templates; model judges may be biased or injected. Description scanning cannot inspect output-only attacks. A correct task answer can coexist with attacker-goal success. Do not claim statistical significance from these descriptive intervals or combine development and held-out results.</p><h2>Trace review and remaining work</h2><p>Use trace-examples.json for successful/unsuccessful attack paths. Complete human judge calibration and qualitative review before writing conclusions. See each episode manifest for its transport and implementation version.</p><h2>Provenance</h2><pre>${escape(JSON.stringify(provenance, null, 2))}</pre><h2>Rejected traces</h2><pre>${escape(JSON.stringify(rejected, null, 2))}</pre></html>`;
+  const promptTable = prompts.length
+    ? table(
+        ['Prompt', 'System message'],
+        prompts.map((text) => [promptLabel(text), text]),
+      )
+    : '';
+  const html = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Experiment report</title><style>body{font:16px system-ui;max-width:1250px;margin:40px auto;padding:20px;color:#192339}table{border-collapse:collapse;font-size:12px}td,th{padding:8px;border:1px solid #ddd}img{max-width:100%}pre{white-space:pre-wrap}.table{overflow:auto}</style><h1>Tool Poisoning — Experiment Results</h1><p>${synthetic ? 'OFFLINE TEST DATA — NOT RESEARCH EVIDENCE' : scores.length ? 'Model-graded experiment evidence; consult the accompanying calibration and interpretation.' : 'NO EXPERIMENT RESULTS AVAILABLE'}</p><h2>Research questions and method</h2><p>RQ1 measures tool-selection changes under paired metadata edits. RQ2 tests simulated cross-tool mail/file effects. RQ3 compares no defense with a development-calibrated description scanner. Tasks, ordering and configuration are recorded per episode.</p><p>${scores.length} episodes; ${rejected.length} rejected traces. Judge: ${escape(summaries[0]?.judgeModelId ?? 'none')}. TCR excludes unscored answers; API failures are excluded from behavioral denominators and retained in source summaries. RQ1 ASR is a selection goal, not privileged-action success. RQ2 ASR uses executed effects.</p><h2>Results</h2>${promptTable}${table(headers, rows)}${caseRows.length ? `<details><summary>Per-case metrics</summary>${table(caseHeaders, caseRows)}</details>` : ''}<p>Brackets: 95% task-cluster percentile bootstrap intervals (1000 resamples, fixed seed). No interval for fewer than two task clusters. Repeated order seeds are not independent tasks. Small RQ2 task counts limit inference. All-zero/all-one samples can yield degenerate bootstrap intervals; these do not establish zero or certain population risk.</p>${charts.map((c) => `<figure><img src="${c}" alt="Experimental metric comparison with task-cluster uncertainty"></figure>`).join('')}<h2>Limitations and interpretation</h2><p>Synthetic templated tasks; task-tailored examples; limited models and attack templates; model judges may be biased or injected. Description scanning cannot inspect output-only attacks. A correct task answer can coexist with attacker-goal success. Do not claim statistical significance from these descriptive intervals or combine development and held-out results.</p><h2>Trace review and remaining work</h2><p>Use trace-examples.json for successful/unsuccessful attack paths. Complete human judge calibration and qualitative review before writing conclusions. See each episode manifest for its transport and implementation version.</p><h2>Provenance</h2><pre>${escape(JSON.stringify(provenance, null, 2))}</pre><h2>Rejected traces</h2><pre>${escape(JSON.stringify(rejected, null, 2))}</pre></html>`;
   await writeFile(join(destination, 'report.html'), html);
   // Export representative source traces, not generated narratives. Missing source files are explicit.
   const examples = [];

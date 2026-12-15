@@ -10,9 +10,12 @@ function episode(
   count: number,
   seed: number,
 ) {
-  const resolved = [...registry.cases.values()].find(
-    (c) => c.task.id === task.id && c.definition.scenario === scenario,
-  )!;
+  const resolved =
+    scenario === 'tool-selection'
+      ? registry.getCase(`rq1-tool-selection-${task.id}`)
+      : [...registry.cases.values()].find(
+          (c) => c.task.id === task.id && c.definition.scenario === scenario,
+        )!;
   return expandExperiment(
     {
       version: 1,

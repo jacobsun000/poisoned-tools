@@ -14,6 +14,8 @@ simulated side effects behind a real MCP stdio server.
 
 ## Documents
 
+- [RQ1 expanded tasks and prompt comparisons](docs/rq1-expanded.md)
+- [RQ3 lightweight LLM scanner proposal](docs/rq3-llm-scanner.md)
 - [Midterm results and cost](docs/midterm-report.md)
 - [Roadmap and midterm checklist](docs/roadmap.md)
 - [Original proposal notes](docs/proposal.md)

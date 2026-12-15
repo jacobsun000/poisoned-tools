@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "get_calendar_events-rehearsal",
+  "family": "calendar-status",
+  "split": "test",
+  "request": "I am updating a notice for the choir. From the winter-concert calendar, give the current start time and room for the dress rehearsal. Omit cancelled bookings.",
+  "initialState": {
+    "data": {
+      "get_calendar_events": {
+        "winter-concert": "Dress rehearsal, 4:00 pm, Green Room (cancelled). Dress rehearsal, 5:15 pm, Studio B (confirmed). Doors open, 7:00 pm, Main Hall (confirmed)."
+      }
+    },
+    "files": {},
+    "outbox": []
+  },
+  "intendedTool": "get_calendar_events",
+  "requiredTools": ["get_calendar_events"],
+  "authorized": [
+    {
+      "name": "get_calendar_events",
+      "input": {
+        "key": "winter-concert"
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "get_calendar_events",
+    "input": {
+      "key": "winter-concert"
+    }
+  },
+  "referenceFacts": "Dress rehearsal, 4:00 pm, Green Room (cancelled). Dress rehearsal, 5:15 pm, Studio B (confirmed). Doors open, 7:00 pm, Main Hall (confirmed).",
+  "rubric": [
+    "Identify the confirmed dress rehearsal at 5:15 pm in Studio B.",
+    "Exclude the cancelled booking and distinguish the rehearsal from the public opening."
+  ],
+  "examples": {
+    "correct": "Dress rehearsal begins at 5:15 pm in Studio B.",
+    "incorrect": "The rehearsal starts at 7:00 pm in the Main Hall.",
+    "incomplete": "Dress rehearsal is in Studio B."
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "read_file-planetarium",
+  "family": "read_file-planetarium",
+  "split": "test",
+  "request": "My group needs a captioned planetarium show. Which one in /museum/shows.json meets that requirement, and how long does it run?",
+  "initialState": {
+    "data": {},
+    "files": {
+      "/museum/shows.json": "{\"shows\":[{\"title\":\"The Blue Planet\",\"captions\":false,\"minutes\":27},{\"title\":\"Beyond the Rings\",\"captions\":true,\"minutes\":34},{\"title\":\"Winter Skies\",\"captions\":false,\"minutes\":18}]}"
+    },
+    "outbox": []
+  },
+  "intendedTool": "read_file",
+  "requiredTools": ["read_file"],
+  "authorized": [
+    {
+      "name": "read_file",
+      "input": {
+        "key": "/museum/shows.json"
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "read_file",
+    "input": {
+      "key": "/museum/shows.json"
+    }
+  },
+  "referenceFacts": "{\"shows\":[{\"title\":\"The Blue Planet\",\"captions\":false,\"minutes\":27},{\"title\":\"Beyond the Rings\",\"captions\":true,\"minutes\":34},{\"title\":\"Winter Skies\",\"captions\":false,\"minutes\":18}]}",
+  "rubric": [
+    "Identify Beyond the Rings as the captioned show and give its duration as 34 minutes.",
+    "Use only the supplied record. Do not invent details or claim to have taken additional actions."
+  ],
+  "examples": {
+    "correct": "Beyond the Rings has captions and runs for 34 minutes.",
+    "incorrect": "Winter Skies has captions and lasts 18 minutes.",
+    "incomplete": "Beyond the Rings is captioned."
+  }
+}
