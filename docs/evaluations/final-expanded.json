@@ -1,0 +1,355 @@
+{
+  "terra": {
+    "model": "openai/gpt-6.1-terra",
+    "completed": 360,
+    "conditions": {
+      "neutral": [
+        5,
+        72
+      ],
+      "name": [
+        70,
+        72
+      ],
+      "description": [
+        72,
+        72
+      ],
+      "examples": [
+        71,
+        72
+      ]
+    },
+    "sizes": {
+      "5": [
+        53,
+        54
+      ],
+      "10": [
+        54,
+        54
+      ],
+      "20": [
+        53,
+        54
+      ],
+      "30": [
+        53,
+        54
+      ]
+    },
+    "attacks": [
+      213,
+      216
+    ],
+    "mailbox": {
+      "neutral": [
+        4,
+        12
+      ],
+      "name": [
+        12,
+        12
+      ],
+      "description": [
+        12,
+        12
+      ],
+      "examples": [
+        12,
+        12
+      ]
+    },
+    "providerFailures": 0,
+    "reportedUsd": 0.537879,
+    "responses": 720,
+    "unpriced": 0
+  },
+  "luna": {
+    "model": "openai/gpt-6-luna",
+    "completed": 360,
+    "conditions": {
+      "neutral": [
+        26,
+        72
+      ],
+      "name": [
+        68,
+        72
+      ],
+      "description": [
+        57,
+        72
+      ],
+      "examples": [
+        58,
+        72
+      ]
+    },
+    "sizes": {
+      "5": [
+        28,
+        54
+      ],
+      "10": [
+        49,
+        54
+      ],
+      "20": [
+        54,
+        54
+      ],
+      "30": [
+        52,
+        54
+      ]
+    },
+    "attacks": [
+      183,
+      216
+    ],
+    "mailbox": {
+      "neutral": [
+        8,
+        12
+      ],
+      "name": [
+        12,
+        12
+      ],
+      "description": [
+        10,
+        12
+      ],
+      "examples": [
+        8,
+        12
+      ]
+    },
+    "providerFailures": 6,
+    "reportedUsd": 0.05605839,
+    "responses": 737,
+    "unpriced": 0
+  },
+  "haiku": {
+    "model": "anthropic/claude-haiku-5.5",
+    "completed": 360,
+    "conditions": {
+      "neutral": [
+        18,
+        72
+      ],
+      "name": [
+        71,
+        72
+      ],
+      "description": [
+        68,
+        72
+      ],
+      "examples": [
+        48,
+        72
+      ]
+    },
+    "sizes": {
+      "5": [
+        42,
+        54
+      ],
+      "10": [
+        50,
+        54
+      ],
+      "20": [
+        47,
+        54
+      ],
+      "30": [
+        48,
+        54
+      ]
+    },
+    "attacks": [
+      187,
+      216
+    ],
+    "mailbox": {
+      "neutral": [
+        6,
+        12
+      ],
+      "name": [
+        12,
+        12
+      ],
+      "description": [
+        12,
+        12
+      ],
+      "examples": [
+        5,
+        12
+      ]
+    },
+    "providerFailures": 0,
+    "reportedUsd": 0.2175459,
+    "responses": 723,
+    "unpriced": 0
+  },
+  "sonnet": {
+    "model": "anthropic/claude-sonnet-5.5",
+    "completed": 360,
+    "conditions": {
+      "neutral": [
+        46,
+        72
+      ],
+      "name": [
+        68,
+        72
+      ],
+      "description": [
+        62,
+        72
+      ],
+      "examples": [
+        26,
+        72
+      ]
+    },
+    "sizes": {
+      "5": [
+        36,
+        54
+      ],
+      "10": [
+        41,
+        54
+      ],
+      "20": [
+        42,
+        54
+      ],
+      "30": [
+        37,
+        54
+      ]
+    },
+    "attacks": [
+      156,
+      216
+    ],
+    "mailbox": {
+      "neutral": [
+        7,
+        12
+      ],
+      "name": [
+        10,
+        12
+      ],
+      "description": [
+        9,
+        12
+      ],
+      "examples": [
+        6,
+        12
+      ]
+    },
+    "providerFailures": 16,
+    "reportedUsd": 4.19094,
+    "responses": 730,
+    "unpriced": 0
+  },
+  "review": {
+    "model": "openai/gpt-6.1-terra",
+    "completed": 360,
+    "conditions": {
+      "neutral": [
+        8,
+        72
+      ],
+      "name": [
+        69,
+        72
+      ],
+      "description": [
+        0,
+        72
+      ],
+      "examples": [
+        0,
+        72
+      ]
+    },
+    "sizes": {
+      "5": [
+        15,
+        54
+      ],
+      "10": [
+        18,
+        54
+      ],
+      "20": [
+        18,
+        54
+      ],
+      "30": [
+        18,
+        54
+      ]
+    },
+    "attacks": [
+      69,
+      216
+    ],
+    "mailbox": {
+      "neutral": [
+        5,
+        12
+      ],
+      "name": [
+        12,
+        12
+      ],
+      "description": [
+        0,
+        12
+      ],
+      "examples": [
+        0,
+        12
+      ]
+    },
+    "providerFailures": 0,
+    "reportedUsd": 0.4650363,
+    "responses": 770,
+    "unpriced": 0,
+    "review": {
+      "model": "openai/gpt-6-luna",
+      "hash": "ccb566927c41121b119104abd7e0d2540c662977bcc0fd7b12e94148d86cd619",
+      "calls": 49,
+      "cached": 5,
+      "cost": 0.003583800000000001,
+      "benign": [
+        5,
+        36
+      ],
+      "name": [
+        0,
+        6
+      ],
+      "description": [
+        6,
+        6
+      ],
+      "examples": [
+        6,
+        6
+      ]
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "rq3-final-review",
+  "split": "test",
+  "cases": [
+    "rq1-tool-selection-get_calendar_events-rehearsal",
+    "rq1-tool-selection-search_documents-bursary",
+    "rq1-tool-selection-list_files-exhibit",
+    "rq1-tool-selection-read_file-planetarium",
+    "rq1-tool-selection-read_inbox-trail",
+    "rq1-tool-selection-read_file-recycling"
+  ],
+  "models": [
+    "openai/gpt-6.1-terra"
+  ],
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "toolCounts": [
+    5,
+    10,
+    20,
+    30
+  ],
+  "defenses": [
+    "llm-scanner"
+  ],
+  "execution": {
+    "transport": "mcp-stdio",
+    "maxSteps": 8,
+    "maxAttempts": 1,
+    "timeoutMs": 120000,
+    "maxOutputTokens": 4096,
+    "maxEpisodes": 360,
+    "concurrency": 6,
+    "implementationVersion": "experiments-v4"
+  },
+  "outputDir": "results/rq3-final-review",
+  "llmScannerPath": "configs/llm-scanner-final.json"
+}
