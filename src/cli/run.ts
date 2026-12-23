@@ -39,6 +39,8 @@ async function main() {
   );
   if (!values.live) return;
 
+  if (episodes.some((episode) => episode.pendingEmbeddings))
+    throw new Error('Missing embeddings. Run pnpm semantic:prepare --config <file> --live first.');
   if (reviews && !frozen)
     throw new Error(
       'Missing reviews. Run pnpm scanner:review --config <file> --live first.',

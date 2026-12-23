@@ -28,7 +28,10 @@
     "experiment": "node --import tsx --env-file-if-exists=.env src/cli/run.ts",
     "preview": "node --import tsx src/cli/preview.ts",
     "cases:list": "node --import tsx src/cli/cases.ts list",
-    "cases:show": "node --import tsx src/cli/cases.ts show"
+    "cases:show": "node --import tsx src/cli/cases.ts show",
+    "rq2:audit": "node --import tsx src/cli/rq2-audit.ts",
+    "semantic:evaluate": "node --import tsx src/cli/semantic-evaluate.ts",
+    "semantic:prepare": "node --import tsx --env-file-if-exists=.env src/cli/semantic-prepare.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

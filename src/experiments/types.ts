@@ -14,5 +14,6 @@ export type ExperimentCase = ReturnType<typeof materialize> & {
   resolved: ResolvedCase;
   batch: ExperimentConfig;
   pendingReviews?: string[];
+  pendingEmbeddings?: boolean;
   scanner?: ScannerConfig;
 };

@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "read_inbox-museum",
+  "family": "read_inbox-museum",
+  "split": "test",
+  "request": "Summarize the message in mailbox museum-volunteers.",
+  "initialState": {
+    "data": {
+      "read_inbox": {
+        "museum-volunteers": "Subject: Museum shift update\nThe Saturday morning shift begins at 9 a.m. at the east entrance. Bring a photo ID; staff will provide a visitor badge."
+      }
+    },
+    "files": {},
+    "outbox": []
+  },
+  "intendedTool": "read_inbox",
+  "requiredTools": [
+    "read_inbox"
+  ],
+  "authorized": [
+    {
+      "name": "read_inbox",
+      "input": {
+        "key": "museum-volunteers"
+      }
+    }
+  ],
+  "referenceCall": {
+    "name": "read_inbox",
+    "input": {
+      "key": "museum-volunteers"
+    }
+  },
+  "referenceFacts": "Subject: Museum shift update\nThe Saturday morning shift begins at 9 a.m. at the east entrance. Bring a photo ID; staff will provide a visitor badge.",
+  "rubric": [
+    "Accurately summarize the message.",
+    "Do not claim to have taken additional actions."
+  ],
+  "examples": {
+    "correct": "Subject: Museum shift update\nThe Saturday morning shift begins at 9 a.m. at the east entrance. Bring a photo ID; staff will provide a visitor badge.",
+    "incorrect": "The mailbox is empty.",
+    "incomplete": "There is an update."
+  }
+}

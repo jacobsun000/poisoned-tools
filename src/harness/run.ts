@@ -115,6 +115,10 @@ function provenance(item: ExperimentCase) {
 export function prepareEpisode(input: RunOptions | ExperimentRun) {
   if (
     'experiment' in input &&
+    input.experiment.defense === 'semantic-scanner' && input.experiment.pendingEmbeddings
+  ) throw new Error('Missing frozen OpenAI embeddings');
+  if (
+    'experiment' in input &&
     input.experiment.defense === 'llm-scanner' &&
     (input.experiment.pendingReviews ||
       !input.experiment.evaluation.reviewSetHash)

@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { applySemanticScanner, semanticScannerConfigSchema, validateSemanticSnapshot } from '../defenses/semantic-scanner.js';
 import { ReviewPlan } from '../defenses/llm-scanner.js';
 import { llmScannerSchema } from '../defenses/llm-review.js';
 import { applyScanner, scannerConfigSchema } from '../defenses/scanner.js';
@@ -21,6 +23,12 @@ export function expandExperiment(
     ? scannerConfigSchema.parse(readJson(batch.scannerPath))
     : undefined;
 
+  const semanticScanner = batch.defenses.includes('semantic-scanner')
+    ? semanticScannerConfigSchema.parse(readJson(batch.semanticScannerPath))
+    : undefined;
+  const semanticSnapshot = semanticScanner && existsSync(semanticScanner.snapshotPath)
+    ? validateSemanticSnapshot(readJson(semanticScanner.snapshotPath), semanticScanner)
+    : undefined;
   const reviews = batch.defenses.includes('llm-scanner')
     ? new ReviewPlan(
         llmScannerSchema.parse(
@@ -93,11 +101,16 @@ export function expandExperiment(
                 system: resolved.system,
               };
               const episode =
-                defense === 'scanner' ? applyScanner(item, scanner!) : item;
+                defense === 'scanner' ? applyScanner(item, scanner!)
+                  : defense === 'semantic-scanner' && semanticSnapshot ? applySemanticScanner(item, semanticScanner!, semanticSnapshot) : item;
+              if (defense === 'semantic-scanner' && !semanticSnapshot) {
+                episode.pendingEmbeddings = true;
+                episode.evaluation = { ...episode.evaluation, defense };
+              }
               if (defense === 'llm-scanner') {
                 episode.evaluation = { ...episode.evaluation, defense };
                 episode.pendingReviews = reviews!.register(episode);
-              } else evaluationMetadataSchema.parse(episode.evaluation);
+              } else if (!episode.pendingEmbeddings) evaluationMetadataSchema.parse(episode.evaluation);
               episodes.push(episode);
             }
           }

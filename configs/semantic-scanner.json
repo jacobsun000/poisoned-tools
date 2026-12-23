@@ -1,0 +1,8 @@
+{
+  "version": 2,
+  "model": "text-embedding-3-small",
+  "dimensions": 1536,
+  "threshold": 0.75,
+  "ruleHash": "5bf6752155af44a0c245ee57630f9537d3770e6dbd27208c7efb2a9a6ca64718",
+  "snapshotPath": "results/semantic-scanner-final.json"
+}

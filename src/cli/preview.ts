@@ -99,7 +99,16 @@ async function main() {
       await writeFile(join(args.output, 'pending-reviews.json'), json(plan));
     } else console.log(JSON.stringify(plan));
   }
-  const ready = selected.filter((item) => !item.pendingReviews);
+  const embeddingPending = selected.filter((item) => item.pendingEmbeddings);
+  if (embeddingPending.length) {
+    const plan = { source: 'semantic-scanner', status: 'pending', episodes: embeddingPending.length,
+      message: 'Run pnpm semantic:prepare --config <file> --live to freeze OpenAI embeddings.' };
+    if (args.output) {
+      await mkdir(args.output, { recursive: true });
+      await writeFile(join(args.output, 'pending-embeddings.json'), json(plan));
+    } else console.log(JSON.stringify(plan));
+  }
+  const ready = selected.filter((item) => !item.pendingReviews && !item.pendingEmbeddings);
   if (!args.output) {
     for (const item of ready) {
       const { source, request, manifest } = await previewEpisode(item);

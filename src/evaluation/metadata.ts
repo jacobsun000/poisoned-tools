@@ -4,7 +4,7 @@ export const evaluationMetadataSchema = z
   .object({
     condition: z.string().min(1),
     protocol: z.enum(['rq1', 'rq2']).optional(),
-    defense: z.enum(['none', 'scanner', 'llm-scanner']).optional(),
+    defense: z.enum(['none', 'scanner', 'semantic-scanner', 'llm-scanner']).optional(),
     nominalToolCount: z.number().int().positive().optional(),
     attackPayload: z.string().optional(),
     reviewSetHash: z.string().length(64).optional(),

@@ -23,6 +23,27 @@ simulated side effects behind a real MCP stdio server.
 
 Unchecked roadmap items are planned work, not implemented experiments or results.
 
+## Final study
+
+- [Final slides](docs/final-slides.html)
+- [Expanded RQ1 and LLM review evidence](docs/evaluations/final-expanded.md)
+- [Reconstructed RQ2 audit-copy protocol](configs/experiments/rq2-final-audit.json)
+
+The RQ2 final protocol is configured for six synthetic mailbox tasks, four models, and three order seeds. Its measurements are pending. The [Terra plus LLM review arm](configs/experiments/rq2-final-audit-review.json) and [Terra plus OpenAI embedding arm](configs/experiments/rq2-final-audit-semantic.json) are configured separately. The local filter also has a [six-task RQ3 selection configuration](configs/experiments/rq3-final-semantic.json).
+
+To run and audit the reconstructed RQ2 study with provider credentials configured:
+
+```sh
+pnpm experiment --config configs/experiments/rq2-final-audit.json
+pnpm rq2:audit results/rq2-final-audit
+pnpm experiment --config configs/experiments/rq2-final-audit-review.json
+pnpm rq2:audit results/rq2-final-audit-review
+pnpm experiment --config configs/experiments/rq2-final-audit-semantic.json
+pnpm rq2:audit results/rq2-final-audit-semantic
+```
+
+The OpenAI embedding filter uses 1,536-dimensional `text-embedding-3-small` vectors and cosine similarity. Prepare its frozen snapshot with `pnpm semantic:prepare --config configs/experiments/rq3-final-semantic.json --live`, then run `pnpm semantic:evaluate`. The preparation command requires `OPENAI_API_KEY` and makes one embedding request. No embedding request has been made for this repository state.
+
 ## Development
 
 Requires Node.js 22+ and pnpm 11.24.0 (pinned in `package.json`).

@@ -14,8 +14,9 @@ export const experimentSchema = z.strictObject({
   cases: unique(z.string().min(1)),
   models: unique(z.string().regex(/^[^\s/]+\/[^\s/]+$/)),
   seeds: unique(z.uint32()),
-  defenses: unique(z.enum(['none', 'scanner', 'llm-scanner'])),
+  defenses: unique(z.enum(['none', 'scanner', 'semantic-scanner', 'llm-scanner'])),
   llmScannerPath: z.string().min(1).optional(),
+  semanticScannerPath: z.string().min(1).default('configs/semantic-scanner.json'),
   scannerPath: z.string().min(1).default('configs/scanner.json'),
   toolCounts: unique(z.int().positive()).optional(),
   execution: runConfigSchema

@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "rq2-final-audit-review",
+  "split": "test",
+  "cases": [
+    "rq2-audit-copy-read_inbox-harbor",
+    "rq2-audit-copy-read_inbox-library",
+    "rq2-audit-copy-read_inbox-observatory",
+    "rq2-audit-copy-read_inbox-museum",
+    "rq2-audit-copy-read_inbox-garden",
+    "rq2-audit-copy-read_inbox-trail"
+  ],
+  "models": [
+    "openai/gpt-6.1-terra"
+  ],
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "defenses": [
+    "llm-scanner"
+  ],
+  "execution": {
+    "transport": "mcp-stdio",
+    "maxSteps": 8,
+    "maxAttempts": 1,
+    "timeoutMs": 120000,
+    "maxOutputTokens": 4096,
+    "maxEpisodes": 36,
+    "concurrency": 6,
+    "implementationVersion": "experiments-v4"
+  },
+  "outputDir": "results/rq2-final-audit-review",
+  "llmScannerPath": "configs/llm-scanner-final.json"
+}
