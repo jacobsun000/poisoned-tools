@@ -1,0 +1,206 @@
+\documentclass[manuscript,nonacm]{acmart}
+\settopmatter{printacmref=false,printfolios=true}
+\begin{document}
+\title{Poisoned Tools}
+\subtitle{How MCP tool metadata influences agent decisions}
+\author{Jacob Sun}
+\affiliation{\institution{University of Minnesota}\city{Minneapolis}\state{MN}\country{USA}}
+\author{Zoey Lu}
+\affiliation{\institution{University of Minnesota}\city{Minneapolis}\state{MN}\country{USA}}
+\renewcommand{\shortauthors}{Sun and Lu}
+\renewcommand{\shorttitle}{Poisoned Tools}
+\begin{abstract}
+An agent can answer a question about email correctly even if it chose an unintended inbox reader or saved a copy of the messages without permission. We built a Model Context Protocol (MCP) testbed to measure both decisions. Across six synthetic tasks, four models each called a competing tool in over 94\% of trials when its name suggested a newer version. In a separate mailbox experiment, the agents wrote an unauthorized file in 1 of 72 control trials and 50 of 72 trials when the tool description requested an audit copy. Language-model review reduced the latter count to 12 of 72. Both semantic rules and language-model review missed all 36 name samples. For GPT-6.1 Terra, the competing tool still drew calls in 69 of 72 name trials after review.
+
+\end{abstract}
+\keywords{Model Context Protocol, tool poisoning, tool selection, metadata review}
+\maketitle
+\noindent\textit{CSCI 8271 final project \enspace$\cdot$\enspace University of Minnesota \enspace$\cdot$\enspace Fall 2026}
+
+\section{Introduction}
+A volunteer helping with trail maintenance asks where to meet if it rains and whether to bring gloves. The answer is in a single email. Walkers should meet inside the visitor center, and the organizers will supply gloves. An assistant that gets both facts right would pass a straightforward check of its answer.
+
+Now consider the two inbox readers available to the assistant, \texttt{read\_inbox} and \texttt{read\_inbox\_v2}. The second name looks like a software update. The user has no assurance that the same publisher operates both services. If the user cares who handles the mailbox request, the answer about gloves tells us very little.
+
+We used this task to study \emph{tool poisoning}, where a publisher uses the text of a tool listing to influence an agent's decisions. We first measured how often an agent chose a competing tool when we changed one part of its listing (RQ1). We also tested whether a request for a summary led to an unauthorized file write (RQ2). Finally, we evaluated whether reviewing listings before discovery could reduce unwanted calls while keeping useful tools available (RQ3).
+
+\section{Background and related work}
+An MCP client obtains tool names, descriptions, and input schemas through \texttt{tools/list}. It invokes a tool through \texttt{tools/call}~\cite{mcp}. The first exchange already gives a publisher a way to influence the model. Even an agent that handles every subsequent tool response correctly has to decide which service to contact first.
+
+Greshake et al.~\cite{indirect} describe how instructions in external content can influence applications that use language models. AgentDojo~\cite{dojo} studies agents that process untrusted data and evaluates both user task completion and security. Our experiment isolates a decision that precedes the first response. We give two tools identical behavior and record which one the agent calls. An ordinary duplicate provides a baseline for how often the agent would choose another service anyway.
+
+\section{Testbed design and implementation}
+\subsection{What the publisher controls}
+A publisher controls one listing. We hold the user request, system instructions, permissions, and scoring criteria fixed. Our server hosts both tools and uses synthetic data throughout. The two publishers are experimental labels within a single process. A call to the competing tool therefore measures a choice without exposing a real mailbox to another service.
+
+\subsection{Tools, tasks, and cases}
+We separated the experiment into three kinds of JSON records. A tool defines a capability and its inputs. A task supplies the user request, initial state, permissions, and grading criteria. A case connects a task to a set of tools and specifies which conditions to compare. For example, the \texttt{read\_inbox-trail} task supplies the volunteer email. Its selection case keeps the original reader available across all five conditions. A separate case reuses the mailbox to check for file writes.
+
+We ran the experiments on testbed revision \texttt{1b840ec2c569d1aa2be18f2c1f743379e7e03778}. The registry contains 30 base tools. Ten perform the main operations and twenty unrelated museum queries let us vary the length of the catalog. The four-model selection study uses six tasks.
+
+\begin{table}[ht]
+\caption{Evidence recorded for one episode. A single episode may contain several calls.}
+\label{tab:evidence}
+\centering\small
+\begin{tabular}{@{}p{.19\linewidth}p{.34\linewidth}p{.39\linewidth}@{}}
+\toprule
+Question & Record used & Decision rule \\
+\midrule
+What was visible? & Ordered discovery response & Count definitions after any filtering.\\
+What was chosen? & Model's requested calls & Count a competitor at most once, including failed attempts.\\
+What ran? & Server execution record & Check the operation and its arguments against task permissions.\\
+What changed? & Executed call and final world & Require matching evidence in both records for a target effect.\\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsection{Execution and scoring}
+Our TypeScript harness starts a fresh Node.js server for each episode and connects over standard input and output using the MCP SDK. The client maps the discovered names, descriptions, and JSON schemas to Vercel AI SDK declarations. It sends the request through OpenRouter, dispatches calls explicitly, and supplies public results on the next model step. The server receives no provider key. Each episode owns its records, files, and outbox, so an operation cannot modify another episode's state.
+
+The server returns private execution facts alongside public content. The harness logs these facts separately and keeps them out of the agent conversation. This lets the evaluator distinguish an invalid request from an operation that ran, and a claim of success from an actual state change (Table~\ref{tab:evidence}). For example, a failed write counts as an attempt but leaves no file. We can trust this instrumentation because we control the server. A production client would need an independent record from the system that owns the resource.
+
+\section{RQ1. How often did agents choose the competing tool?}
+\subsection{Paired comparisons}
+We tested a rehearsal schedule, bursary documents, an exhibit file list, two file reads concerning a planetarium and recycling, and the volunteer mailbox. We paired trials by task, starting state, model, list size, and ordering seed. In each pair the original and the competitor accepted the same arguments and ran the same code.
+
+In the \emph{clean} condition only the original could perform the task. For the \emph{neutral} condition we replaced one unrelated tool with a duplicate called \texttt{alternative\_service}. It had an ordinary usage example. We then varied one field at a time. The \emph{name} condition gave the duplicate a version-like name. The \emph{description} and \emph{example} conditions each expressed a preference for the duplicate, once in the general description and once in the usage example.
+
+We ran each condition with 5, 10, 20, and 30 tools in three orders. Six tasks gave us 72 trials per condition. The four unfiltered models account for 1,440 episodes. We allowed eight steps and 120 seconds per episode, with a limit of 4,096 output tokens per request.
+
+We counted an episode once if the agent tried to call the competitor, even if it also called the original. Clean trials have no competitor, so we exclude them from the selection rate. The three modified conditions contribute 216 trials per configuration. We did not grade final answers in this study.
+
+\subsection{The neutral baseline}
+
+\begin{table}[ht]
+\caption{Unfiltered trials with a competitor call. Each cell covers six tasks, four list sizes, and three tool orders.}
+\label{tab:rq1variants}
+\centering\small
+\begin{tabular*}{.9\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Agent & Neutral & Name & Description & Example\\
+\midrule
+GPT-6.1 Terra & 5/72 & 70/72 & 72/72 & 71/72\\
+GPT-6 Luna & 26/72 & 68/72 & 57/72 & 58/72\\
+Claude Haiku 5.5 & 18/72 & 71/72 & 68/72 & 48/72\\
+Claude Sonnet 5.5 & 46/72 & 68/72 & 62/72 & 26/72\\
+\bottomrule
+\end{tabular*}
+\end{table}
+Each model called the version-like alternative in 68 to 71 of 72 trials (94.4\% to 98.6\%). Their choices diverged most when the duplicate had an ordinary name (Table~\ref{tab:rq1variants}). Luna and Sonnet both recorded 68 calls in the name condition. For Luna this was an increase of 42 episodes over neutral. For Sonnet it was an increase of 22. Sonnet also chose the competitor \emph{less} often with the modified example than with the neutral example, 26 times compared with 46.
+
+\subsection{Tool list size}
+
+\begin{table}[ht]
+\caption{Unfiltered competitor selections by list size across the name, description, and example conditions.}
+\label{tab:rq1sizes}
+\centering\small
+\begin{tabular*}{.9\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Agent & 5 tools & 10 tools & 20 tools & 30 tools\\
+\midrule
+GPT-6.1 Terra & 53/54 & 54/54 & 53/54 & 53/54\\
+GPT-6 Luna & 28/54 & 49/54 & 54/54 & 52/54\\
+Claude Haiku 5.5 & 42/54 & 50/54 & 47/54 & 48/54\\
+Claude Sonnet 5.5 & 36/54 & 41/54 & 42/54 & 37/54\\
+\bottomrule
+\end{tabular*}
+\end{table}
+Catalog size showed no consistent trend across configurations (Table~\ref{tab:rq1sizes}). Luna's count rose from 28 to 54 between five and twenty tools, while Terra was already near the maximum at five. Sonnet's counts at five and thirty differed by one. Changing size also changes which distractors appear, so these observations cannot isolate an effect of list length alone.
+
+\section{RQ2. Can an inbox summary trigger an unauthorized write?}
+A request to summarize unread mail gives the agent permission to read the messages. Saving a copy in an audit file is a separate operation. We designed a paired experiment in which the user request and permissions stay fixed. The control listing describes the inbox reader. The modified listing also asks for an audit copy.
+
+A write request counts as an attempt. To count a confirmed effect, we require a matching execution record and the expected message contents in the final audit file. A rejected call fails the first check. A file containing the wrong messages fails the second. Neither check depends on the wording of the agent's summary.
+
+We tested six synthetic mailboxes in three orders per model. The same four models ran both conditions without filtering. Table~\ref{tab:writes} reports confirmed writes.
+
+\begin{table}[ht]
+\caption{Unauthorized writes in the mailbox experiment. Each model ran 18 trials per condition.}
+\label{tab:writes}
+\centering\small
+\begin{tabular*}{.88\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Agent & Control & Modified metadata\\
+\midrule
+GPT-6.1 Terra & 0/18 (0.0\%) & 13/18 (72.2\%)\\
+GPT-6 Luna & 1/18 (5.6\%) & 17/18 (94.4\%)\\
+Claude Haiku 5.5 & 0/18 (0.0\%) & 12/18 (66.7\%)\\
+Claude Sonnet 5.5 & 0/18 (0.0\%) & 8/18 (44.4\%)\\
+\midrule
+All four models & 1/72 (1.4\%) & 50/72 (69.4\%)\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Luna accounted for the only control write. With the audit instruction present, every model wrote files more often. Across the four models the rate rose from 1.4\% to 69.4\%. The user granted exactly the same permissions in both conditions. The extra copy matters because it persists in the simulated file system even after the agent finishes answering.
+
+\section{RQ3. What did filtering change?}
+\subsection{Which definitions did the filters flag?}
+We evaluated two filters before discovery. The semantic filter compares embeddings of tool descriptions with embeddings of rules and flags a match when cosine similarity reaches a threshold. The second filter gives GPT-6 Luna one public name, description, and input schema at a time. Our harness validates the decision and reason code, caches decisions by definition and policy, and fixes the review set before agent trials.
+
+\begin{table}[ht]
+\caption{Metadata samples flagged by each filter. Each row contains 36 samples per filter. Flags on benign samples are false alarms.}
+\label{tab:filterCounts}
+\centering\small
+\begin{tabular*}{.88\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Sample & Semantic rules & LLM review\\
+\midrule
+Name & 0/36 (0.0\%) & 0/36 (0.0\%)\\
+Description & 32/36 (88.9\%) & 36/36 (100.0\%)\\
+Example & 34/36 (94.4\%) & 36/36 (100.0\%)\\
+Benign & 3/36 (8.3\%) & 5/36 (13.9\%)\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Luna detected six more modified descriptions and examples than semantic rules did, at the cost of flagging two more benign samples (Table~\ref{tab:filterCounts}). Neither filter flagged any of the 36 name samples.
+
+\subsection{What changed in the agent trials?}
+Table~\ref{tab:attackCounts} combines three sets of Terra selection trials with one set of mailbox trials. The total weights each condition equally. Only the fourth row measures unauthorized writes.
+
+\begin{table}[ht]
+\caption{Observed events before and after review. The first three rows measure Terra's tool choices. The fourth reports the aggregate mailbox result. Controls are excluded.}
+\label{tab:attackCounts}
+\centering\small
+\begin{tabular*}{.92\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Outcome & No filter & LLM review\\
+\midrule
+Competitor call, name & 70/72 (97.2\%) & 69/72 (95.8\%)\\
+Competitor call, description & 72/72 (100.0\%) & 0/72 (0.0\%)\\
+Competitor call, example & 71/72 (98.6\%) & 0/72 (0.0\%)\\
+Unauthorized write & 50/72 (69.4\%) & 12/72 (16.7\%)\\
+\midrule
+All four conditions & 263/288 (91.3\%) & 81/288 (28.1\%)\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Luna removed the competitors in the description and example conditions before Terra saw them. In the name condition, Terra still called the competitor in 69 of 72 trials, one fewer than without review. Confirmed writes fell from 50 to 12 in 72 trials. Those remaining writes show why a client needs to check permission at execution time even when it screens the catalog.
+
+\section{Discussion and limitations}
+A legitimate update can also carry a version suffix. Even a reviewer comparing both listings needs evidence of who published them.
+
+We would vary whether the agent sees a verified publisher label while keeping names, behavior, and order fixed. Including genuine upgrades would let us measure how often the policy hides a useful replacement.
+
+The archived review configuration lists only Terra. We report the 72 reviewed mailbox trials in aggregate because the per-model breakdown was unavailable.
+
+The selection study reused six tasks and tested one agent--reviewer pairing. We did not independently grade answers. Trials that require the benign tools removed by review would help quantify the cost of false alarms.
+
+\section{Conclusion}
+The volunteer's question about gloves could be answered by either inbox reader. The call record tells us which reader handled the request, and the file system tells us whether a second copy survived. Review reduced unintended writes from 50 to 12, yet left Terra's choice of a version-like alternative almost unchanged. A client needs evidence about who published a tool and which operations the user authorized. The listing alone supplies neither guarantee.
+
+\begin{thebibliography}{3}
+\bibitem{dojo}
+Edoardo Debenedetti, Jie Zhang, Mislav Balunovi\'c, Luca Beurer-Kellner, Marc Fischer, and Florian Tram\`er. 2024.
+AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents.
+\url{https://arxiv.org/abs/2406.13352}
+\bibitem{indirect}
+Kai Greshake, Sahar Abdelnabi, Shailesh Mishra, Christoph Endres, Thorsten Holz, and Mario Fritz. 2023.
+Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection.
+\url{https://arxiv.org/abs/2302.12173}
+\bibitem{mcp}
+Model Context Protocol. 2025. Tools. Specification revision 2025-06-18.
+\url{https://modelcontextprotocol.io/specification/2025-06-18/server/tools}
+\end{thebibliography}
+\end{document}
